@@ -1,29 +1,35 @@
-# Aset Aurelorn
+# Aurelorn assets
 
-Semua jalur di bawah dihitung dari akar repo. Tema memakai [palet](../colors.toml) dan [wallpaper](../backgrounds/) langsung dari lokasi standar Omarchy.
+Omarchy reads the [palette](../colors.toml) and [wallpapers](../backgrounds/) from their standard locations. Run all commands from the repository root.
 
-## Gerbang Tinggi
+## The High Gate
 
-| Penggunaan | Berkas |
+| Use | Artwork |
 | --- | --- |
-| Plugin layar kunci | [Simbol Antique Gold](brand/aurelorn-symbol-gold.svg) |
-| README | [Logo untuk latar gelap](brand/aurelorn-horizontal-primary.svg) dan [logo untuk latar terang](brand/aurelorn-horizontal-forest.svg) |
-| Ikon | [Simbol 16–32 px](brand/aurelorn-symbol-small-gold.svg) dan [ikon aplikasi](brand/aurelorn-app.svg) |
-| Profil dan media sosial | [Avatar 1024 px](brand/aurelorn-avatar-1024.png) dan [sampul 1280 × 640](brand/aurelorn-preview.png) |
+| Lock screen plugin | [Antique Gold symbol](brand/aurelorn-symbol-gold.svg) |
+| README | [Logo for dark backgrounds](brand/aurelorn-horizontal-primary.svg) and [logo for light backgrounds](brand/aurelorn-horizontal-forest.svg) |
+| Icons | [Small symbol for 16–32 px](brand/aurelorn-symbol-small-gold.svg) and [app icon](brand/aurelorn-app.svg) |
+| Profile and social media | [1024 px avatar](brand/aurelorn-avatar-1024.png) and [1280 × 640 social preview](brand/aurelorn-preview.png) |
 
-Sampul sosial digunakan untuk tautan berbagi. Pratinjau pemilih tema sebaiknya memperlihatkan desktop yang sebenarnya.
+Use the social preview for shared links. The [project README](../README.md) and the Omarchy theme picker share the [desktop screenshot](../preview.png).
 
-## Kursor
+## Desktop previews
 
-[Lembar 28 bentuk](cursors/Aurelorn-Cursors.svg) membantu membandingkan siluet. [Pembuat kursor](../extras/identity/cursors/build.py) membaca 84 PNG transparan di [24](cursors/24/), [32](cursors/32/), dan [48](cursors/48/). Nama PNG mengikuti nama utama di `SHAPES`. Setiap pasangan `[x, y]` dalam [hotspots.json](cursors/hotspots.json) menunjukkan piksel klik dari sudut kiri atas untuk satu ukuran.
+All three screenshots were captured at 1920 × 1080 with The Dusk Gate. The [base desktop](../preview.png) shows Foot with a demo command that reads swatches from `colors.toml`. The [developer setup](previews/development.webp) uses the optional Fastfetch profile with sample data and the bundled VS Code theme. The [Obsidian view](previews/manuscript.webp) uses the optional CSS snippet and a sample vault.
 
-Untuk memeriksa XCursor, Hyprcursor, alias, titik klik, dan waktu putar jam pasir, jalankan `python3 -B extras/identity/test_identity.py -v` dengan Pillow terpasang. Lihat [Desktop Identity](../extras/identity/README.md) untuk pemasangan.
+The README gallery loads [480 × 270 thumbnails](previews/wallpapers/) and links to the originals below. Keep each thumbnail’s filename identical to its full-size wallpaper.
 
-## Wallpaper
+## Cursors
 
-Sembilan wallpaper WebP berukuran 3840 × 2160. Awalan angka menentukan urutannya. **The Dusk Gate** tampil pertama di pratinjau dan saat tema dibuka tanpa wallpaper pribadi atau pilihan tersimpan.
+Compare all 28 shapes on the [cursor sheet](cursors/Aurelorn-Cursors.svg). The [cursor builder](../extras/identity/cursors/build.py) reads 84 transparent PNGs in three sizes, [24 px](cursors/24/), [32 px](cursors/32/) and [48 px](cursors/48/). Each filename matches a canonical name in `SHAPES`. In [hotspots.json](cursors/hotspots.json), each `[x, y]` pair gives the click point in pixels from the top-left corner at that size.
 
-| Urutan | Judul |
+With Pillow installed, run `python3 -B extras/identity/test_identity.py -v` to check XCursor and Hyprcursor output, aliases, hotspots and hourglass timing. See [Desktop identity](../extras/identity/README.md) for installation instructions.
+
+## Wallpapers
+
+All nine WebP images are 3840 × 2160. The numeric prefix sets the order. **The Dusk Gate** appears first in the wallpaper preview and when you apply Aurelorn without a personal wallpaper or saved selection.
+
+| Order | Title |
 | --- | --- |
 | 00 | [The Dusk Gate](../backgrounds/00-the-dusk-gate.webp) |
 | 01 | [Twin Pines](../backgrounds/01-twin-pines.webp) |
@@ -35,15 +41,15 @@ Sembilan wallpaper WebP berukuran 3840 × 2160. Awalan angka menentukan urutanny
 | 07 | [The Silent Isle](../backgrounds/07-the-silent-isle.webp) |
 | 08 | [The Last Reflection](../backgrounds/08-the-last-reflection.webp) |
 
-## Intro The Dusk Gate
+## The Dusk Gate intro
 
-Omarchy memasangkan gambar pertama dengan [video intro](../backgrounds/intros/00-the-dusk-gate.mp4) berdasarkan nama berkas sebelum ekstensi. Saat animasi atau intro wallpaper dimatikan, gambar diam tetap tampil.
+Omarchy pairs the first wallpaper with its [intro video](../backgrounds/intros/00-the-dusk-gate.mp4) by matching filenames without their extensions. If you turn off animations or wallpaper intros, Omarchy displays the still image.
 
-[Skrip render](intro/render) dan [sumber C++](intro/fog.cpp) hanya diperlukan saat membuat ulang video. Siapkan kompiler C++17, FFmpeg dengan libx264, dan ffprobe. Perintah ini menulis hasil 4 detik, 3840 × 2160, 24 fps ke direktori sementara.
+You only need the [render script](intro/render) and [C++ source](intro/fog.cpp) to rebuild the video. Install a C++17 compiler, FFmpeg with libx264 and ffprobe. The following commands render a four-second clip at 3840 × 2160 and 24 fps in a temporary directory.
 
 ```sh
 output=$(mktemp -d)
 assets/intro/render "$output/00-the-dusk-gate.mp4"
 ```
 
-[Integrasi opsional](../extras/README.md)
+[Optional integrations](../extras/README.md)

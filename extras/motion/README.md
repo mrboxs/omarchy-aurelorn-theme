@@ -1,43 +1,47 @@
-# Aurelorn · Cinematic Motion
+# Aurelorn · Cinematic motion
 
-[Integrasi](../README.md) · [Profil Hyprland](motion.lua) · [Latar Foot](foot.py) · [Kunang-kunang](../identity/screensaver/Fireflies.qml)
+[Integrations](../README.md) · [Hyprland profile](motion.lua) · [Foot background](foot.py) · [Fireflies](../identity/screensaver/Fireflies.qml)
 
-## Mencoba di desktop
+## Try it on your desktop
 
-| Coba | Hasil pada profil Transparent |
+| Action | What to expect in Transparent mode |
 | --- | --- |
-| Buka dan tutup Foot | Jendela membesar dari 96% selama 240 ms. Teks muncul dalam 140 ms. Saat ditutup, jendela mengecil ke 97% dan memudar selama 160 ms. |
-| Bagi layar dan pindahkan fokus | Tata letak bergerak selama 180 ms. Warna bingkai berpindah antara teal dan emas dalam 120 ms. |
-| Pindah I → II → I | Jendela bergeser 6% selama 220 ms. Bar dan wallpaper diam. Konsol khusus tetap masuk dari atas dan keluar ke bawah. |
-| Buka Neovim atau Herdr di Foot baru | Latar Deep Forest 90% opak. Teks, pilihan, dan kursor tetap tajam. Masuk ke layar penuh untuk melihat latar opak, lalu kembali. |
-| Pindahkan fokus dari Folio atau OmaWrite | Opasitas seluruh jendela turun dari 95% ke 93%. Di layar penuh nilainya 100%. |
-| Jalankan `~/.local/bin/omarchy-launch-screensaver force` | Di layar 1366 × 768, tujuh kunang-kunang di tiap sisi Gerbang Tinggi bergerak mengikuti siklus 12 detik. Tekan tombol, klik, gulir, atau gerakkan mouse untuk keluar. |
+| Open and close Foot | The window grows from 96% to full size over 240 ms. Text fades in over 140 ms. On close, the window shrinks to 97% and fades out over 160 ms. |
+| Tile two windows and switch focus | Windows move into place over 180 ms. Borders shift between teal and gold over 120 ms. |
+| Switch workspaces I → II → I | Windows slide 6% over 220 ms. The bar and wallpaper stay still. The special workspace console still enters from above and exits below. |
+| Open Neovim or Herdr in a new Foot window | The Deep Forest background is 90% opaque. Text, selections and the cursor stay sharp. Toggle fullscreen to see the background turn fully opaque, then switch back. |
+| Move focus away from Folio or OmaWrite | The whole window drops from 95% to 93% opacity. Fullscreen windows are 100% opaque. |
+| Run `~/.local/bin/omarchy-launch-screensaver force` | At 1366 × 768, seven fireflies drift on each side of the High Gate in a 12-second loop. Press a key, click, scroll or move the mouse to exit. |
 
-## Pemasangan dan pemulihan
+## Install and remove
 
-Gunakan tema dasar bernama `aurelorn` dan jalankan dari akar repo lengkap. Versi acuan memakai Omarchy 4.6.3-1, Hyprland 0.57.2 dengan konfigurasi Lua, Foot 1.28, Python 3.11+, GSettings, dan Quickshell. Pasang [Desktop Identity](../identity/README.md) untuk screensaver. Jika sudah terpasang, installer hanya menyegarkan berkas screensaver yang dikelola Identity. Profil jendela dapat digunakan sendiri.
+Use the `aurelorn` base theme and run the commands from the root of a full repository checkout. The reference setup uses Omarchy 4.6.3-1, Hyprland 0.57.2 with Lua configuration, Foot 1.28, Python 3.11+, GSettings and Quickshell.
+
+The window profile works on its own. For the screensaver, install [Desktop Identity](../identity/README.md). If you already have it, the motion installer refreshes only the screensaver files that Desktop Identity manages.
 
 ```sh
 python3 -B extras/motion/install.py
 ```
 
-Installer memeriksa konfigurasi baru dengan `Hyprland --verify-config`, membuat salinan di `~/.local/state/omarchy/backups/aurelorn-motion.*` sebelum mengubah berkas, lalu memuat ulang Hyprland dan memeriksa `hyprctl configerrors`. Jika pemuatan gagal, installer memulihkan profil sebelumnya. Jalankan kembali perintah yang sama untuk memperbarui. **Buka Foot baru sekali** agar mode pencocokan warna latar dimuat. Terminal yang sedang terbuka menerima pembaruan warna dan alpha melalui Omarchy.
+The installer validates the proposed configuration with `Hyprland --verify-config` and backs up your files under `~/.local/state/omarchy/backups/aurelorn-motion.*` before changing them. In a running Hyprland session, it reloads the configuration and checks `hyprctl configerrors`. If the reload fails, it restores the previous profile. Run the same command again to update.
 
-Untuk melepas profil, jalankan perintah berikut. Blok di `~/.config/hypr/looknfeel.lua` dan pengaturan alpha milik Aurelorn akan dilepas. Desktop Identity tetap terpasang dengan sapuan emas asli tanpa kunang-kunang.
+**Open a new Foot window once** to load the background color matching mode. Omarchy updates colors and alpha in existing terminals.
+
+To remove Cinematic Motion, run the command below. It removes the Aurelorn block from `~/.config/hypr/looknfeel.lua` and the alpha settings that Aurelorn manages. Desktop Identity stays installed. Its screensaver keeps the original sweep of gold light without the fireflies.
 
 ```sh
 python3 -B extras/motion/install.py --remove
 ```
 
-## Preferensi yang dipertahankan
+## How the profile respects your settings
 
-- **Tema.** Saat Hyprland memuat konfigurasi, profil di `~/.config/omarchy/aurelorn/motion/` membaca nama tema aktif. Pada tema lain, Omarchy memakai aturan dan berkas warna tema tersebut. Saat kembali ke Aurelorn atau mengubah mode jendela, Hyprland otomatis menjalankan sinkronisasi setelah memuat konfigurasi. Tidak perlu daemon atau pintasan tambahan.
-- **Transparansi.** Pilih mode **Transparent** untuk efek Aurelorn. **Opaque** dan **Glassy** mengikuti Omarchy. Pada Transparent, Foot mengatur alpha sendiri. Sinkronisasi memeriksa konfigurasi dengan `foot -C` sebelum memperbarui satu blok bertanda di `~/.local/state/omarchy/current/theme/foot.ini`. Nilai alpha pribadi di berkas tersebut didahulukan. Konfigurasi utama Foot tetap perlu memuat berkas warna aktif seperti pada Omarchy bawaan.
-- **Blur.** Gunakan blur sistem yang sudah aktif. Acuannya adalah dock Glassy dengan radius 4, dua lintasan, dan kecerahan 0,75. Bila blur mati, Foot tidak memintanya, atau kecerahannya lebih tinggi, latar Foot naik menjadi 94% opak demi keterbacaan. Profil ini tidak mengaktifkan blur yang dimatikan pengguna. Pengelola sandi yang dikenali dan layar penuh menggunakan buffer opak.
-- **Gerak dikurangi.** Ikuti pilihan Animations di Omarchy. Jika mengubah `org.gnome.desktop.interface enable-animations` langsung lewat GSettings, jalankan `hyprctl reload` agar Hyprland membaca nilai baru. Screensaver memeriksanya setiap diluncurkan. Mode gerak dikurangi dan mode ringkas menampilkan gerbang atau nama statis. Jumlah partikel berkurang bila ruang samping menyempit. Area logo selalu memiliki jarak bebas minimal 24 px.
-- **Desktop.** Wallpaper, intro, perpindahan wallpaper, waktu idle, Stay Awake, menu, dock, dan gestur mengikuti konfigurasi yang sudah ada.
+- **Theme.** When Hyprland loads its configuration, the profile in `~/.config/omarchy/aurelorn/motion/` reads the active theme name. Other themes keep their own rules and color files. When you switch back to Aurelorn or change window modes, Hyprland syncs Foot automatically after reloading. No extra daemon or shortcut is needed.
+- **Transparency.** Choose **Transparent** for Aurelorn’s effects. Omarchy controls **Opaque** and **Glassy**. In Transparent mode, Foot sets its own background alpha. The sync script validates the proposed configuration with `foot -C` before updating a single marked block in `~/.local/state/omarchy/current/theme/foot.ini`. Your own alpha settings in that file take precedence. As in the default Omarchy setup, your main Foot configuration must include the active theme’s color file.
+- **Blur.** The profile uses your existing system blur settings. The reference setup uses the Glassy dock with a blur radius of 4, two passes and brightness set to 0.75. For readability, Foot increases background opacity to 94% if system blur is off, if Foot does not request blur, or if blur brightness exceeds 0.75. The profile leaves blur off if you disabled it. Recognized password managers and fullscreen windows use opaque buffers.
+- **Reduced motion.** The profile follows Omarchy’s **Animations** setting. If you change `org.gnome.desktop.interface enable-animations` directly through GSettings, run `hyprctl reload` so Hyprland reads the new value. The screensaver checks it on every launch. Reduced motion and compact mode show a static gate or wordmark. Fewer fireflies appear as the sides narrow, leaving at least 24 px of space around the logo.
+- **Desktop.** Your wallpaper, intro, wallpaper transitions, idle timeout, Stay Awake setting, menu, dock and gestures stay as configured.
 
-## Pemeriksaan
+## Verification
 
 ```sh
 python3 -B -m unittest discover -s extras/motion -vb
@@ -48,6 +52,8 @@ hyprctl configerrors
 foot -C
 ```
 
-Pengujian render memakai sesi Hyprland terpisah di atas Sway headless, skala 1 pada 1366 × 768. Tiap wallpaper ditampilkan memenuhi layar, dipotong dari tengah, lalu ditutupi Foot kosong dengan kursor disembunyikan. Kontras dihitung dari seluruh piksel latar area dalam 1340 × 742 hasil tangkapan kompositor dan warna teks Aurelorn. Dari sembilan wallpaper, nilai terendah ada di *The Dusk Gate*, yaitu 4,92∶1 untuk komentar, 5,07∶1 untuk merah, dan 11,54∶1 untuk gading. Di atas putih, komentar mencapai 4,58∶1 dengan blur pada opasitas 90% dan 4,76∶1 tanpa blur pada 94%. Hasil ini khusus untuk konfigurasi acuan. Waktu frame pada GPU fisik belum diukur.
+Rendering tests ran in a separate Hyprland session on headless Sway at 1366 × 768 and scale 1. Each wallpaper was center-cropped to fill the display behind an empty Foot window with its cursor hidden. The tests compared Aurelorn’s text colors against every background pixel in the inner 1340 × 742 area of the compositor capture.
 
-Acuan teknis Hyprland 0.57 mencakup [animasi](https://wiki.hypr.land/0.57.0/configuring/core/animations/), [aturan jendela](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/), dan [pengaturan blur](https://wiki.hypr.land/0.57.0/configuring/core/config-options/).
+Of the nine wallpapers, *The Dusk Gate* had the lowest contrast ratios. Comments measured 4.92∶1, red text 5.07∶1 and ivory text 11.54∶1. Against a white backdrop, comments measured 4.58∶1 at 90% opacity with blur and 4.76∶1 at 94% opacity without blur. These results apply to the reference setup. Frame times on a physical GPU have yet to be measured.
+
+See the Hyprland 0.57 documentation for [animations](https://wiki.hypr.land/0.57.0/configuring/core/animations/), [window rules](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/) and [blur settings](https://wiki.hypr.land/0.57.0/configuring/core/config-options/).

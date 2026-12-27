@@ -1,18 +1,18 @@
-# Integrasi Aurelorn
+# Aurelorn integrations
 
-Pilih bagian yang ingin dipakai setelah tema dasar terpasang dengan nama `aurelorn`. Jalankan perintah dari akar repo lengkap di sesi Omarchy. Semua integrasi di bawah bersifat opsional. Petunjuk ini mengacu pada Omarchy 4.6.3-1.
+[Install the base theme](../README.md#install) as `aurelorn`, then choose the integrations you want. All are optional. Run the commands from the root of the full repository in an Omarchy session. These instructions cover Omarchy 4.6.3-1.
 
-| Integrasi | Isi dan pemulihan |
+| Guide | What you can set up and restore |
 | --- | --- |
-| [Desktop Identity](identity/README.md) | Kursor, screensaver, pencarian aplikasi dan workspace Romawi |
-| [Terminal & Developer Experience](terminal/README.md) | Starship, Neovim, LazyGit, btop, tmux, FZF dan Herdr |
-| [Cinematic Motion](motion/README.md) | Gerak jendela, transparansi, blur dan kunang-kunang di screensaver |
-| [Application Ecosystem](applications/README.md) | Spotify, Discord, Zen, Chromium, Obsidian, GTK dan Qt |
-| [Aset](../assets/README.md) | Logo, kursor, wallpaper dan pembuatan ulang intro The Dusk Gate |
+| [Desktop identity](identity/README.md) | Cursors, screensaver, app launcher and Roman numeral workspace labels |
+| [Terminal and developer experience](terminal/README.md) | Starship, Neovim, Lazygit, btop, tmux, FZF and Herdr |
+| [Cinematic motion](motion/README.md) | Window animations, transparency, blur and fireflies on the screensaver |
+| [Application ecosystem](applications/README.md) | Spotify, Discord, Zen, Chromium, Obsidian, GTK and Qt |
+| [Assets](../assets/README.md) | Logos, cursors, wallpapers and instructions for rebuilding The Dusk Gate intro |
 
 ## Fastfetch
 
-Pasang [profil](fastfetch/config.jsonc), [pembaca data](fastfetch/render.py) dan [hook](55-aurelorn-fastfetch). Gunakan Fastfetch dan Python 3.11 atau lebih baru.
+Install Fastfetch and Python 3.11 or later. The commands below set up the [profile](fastfetch/config.jsonc), [data reader](fastfetch/render.py) and [theme hook](55-aurelorn-fastfetch).
 
 ```bash
 profile="$HOME/.config/omarchy/aurelorn/fastfetch"
@@ -23,46 +23,46 @@ bash "$HOME/.config/omarchy/hooks/theme-set.d/55-aurelorn-fastfetch" aurelorn
 fastfetch
 ```
 
-Coba `AURELORN_ASCII=1 fastfetch` bila glif khusus tidak terbaca. Hook menyimpan profil sebelumnya di `~/.config/fastfetch/.pre-aurelorn.jsonc`. Untuk melepasnya, pilih tema lain agar profil pulih, lalu hapus hanya hook `55-aurelorn-fastfetch` yang dipasang di atas.
+If special glyphs do not display correctly, try `AURELORN_ASCII=1 fastfetch`. The hook saves your previous profile at `~/.config/fastfetch/.pre-aurelorn.jsonc`. To uninstall, switch to another theme so the hook can restore that profile. Then remove only the `55-aurelorn-fastfetch` hook you installed above.
 
-## Layar kunci
+## Lock screen
 
-[Warna](../shell.lock.toml) berlaku di layar kunci bawaan. Untuk menambahkan [simbol emas](../assets/brand/aurelorn-symbol-gold.svg), jalankan langkah berikut saat desktop terbuka.
+The built-in lock screen uses the [theme colors](../shell.lock.toml). To add the [gold symbol](../assets/brand/aurelorn-symbol-gold.svg), run these commands while the desktop is unlocked.
 
 ```sh
 extras/lock/install
 omarchy-shell lock status
 ```
 
-[Pemasang](lock/install) membuat plugin lokal dari versi Omarchy terpasang. Ia memeriksa bahwa layanan autentikasi tetap identik. Pastikan `passwordPam` bernilai `true`. Untuk kembali ke layanan bawaan, jalankan `omarchy plugin disable aurelorn.lock` saat desktop terbuka dan periksa status lagi. Setelah pembaruan Omarchy, periksa kompatibilitas dengan `extras/lock/install --build "$(mktemp -d)/aurelorn.lock"`.
+The [installer](lock/install) builds a local plugin from your installed version of Omarchy and verifies that the authentication service stays identical. Confirm that `passwordPam` is `true`. To return to the built-in service, run `omarchy plugin disable aurelorn.lock` while the desktop is unlocked, then check the lock status again. After an Omarchy update, check compatibility with `extras/lock/install --build "$(mktemp -d)/aurelorn.lock"`.
 
 ## Shibumi V1
 
-Untuk bar Shibumi V1 yang sudah terpasang, [hook](50-aurelorn-shibumi) mengatur aksen ke emas terang dan mengubah latar kaca menjadi opak selama Aurelorn aktif.
+If you already use the Shibumi V1 bar, this [hook](50-aurelorn-shibumi) sets the accent to bright gold and changes a glassy background to opaque while Aurelorn is active.
 
 ```sh
 omarchy hook install theme-set extras/50-aurelorn-shibumi
 bash "$HOME/.config/omarchy/hooks/theme-set.d/50-aurelorn-shibumi" aurelorn
 ```
 
-Pilih tema lain untuk memulihkan pengaturan sebelumnya sebelum menghapus hook `50-aurelorn-shibumi`.
+Switch to another theme to restore your previous settings before removing the `50-aurelorn-shibumi` hook.
 
 ## VS Code
 
-Gunakan [tema standar](../vscode-theme.json) secara default. Bila aturan pribadi One Dark menimpa token tebal, [skrip kompatibilitas](vscode-one-dark.py) dapat membuat varian dengan selector yang lebih spesifik. Buat dari salinan sumber terpisah agar tema asli tetap tersedia.
+Start with the [standard theme](../vscode-theme.json). If your own One Dark rules override bold tokens, the [compatibility script](vscode-one-dark.py) can generate a variant with more specific selectors. Keep the output separate from the source file.
 
 ```sh
 output=$(mktemp -d)
 python3 -B extras/vscode-one-dark.py > "$output/vscode-theme.json"
 ```
 
-Untuk mencoba varian ini, ganti `vscode-theme.json` hanya di salinan tema lokal yang terpisah dan pilih ulang Aurelorn. Untuk memulihkan tema standar, kembalikan berkas asli dan pilih ulang tema.
+To try the variant, replace `vscode-theme.json` in a separate local copy of the theme and reselect Aurelorn. To switch back, restore the original file and reselect the theme.
 
-## Ikon notifikasi
+## Notification icons
 
-[Centang](../notifications/success.svg), [peringatan](../notifications/warning.svg) dan [koneksi terputus](../notifications/disconnected.svg) bisa dipakai oleh pengirim melalui opsi `--image`.
+Notification senders can use the `--image` option to display a [check mark](../notifications/success.svg), a [warning](../notifications/warning.svg) or a [disconnected icon](../notifications/disconnected.svg).
 
 ```sh
 icons="$HOME/.local/state/omarchy/current/theme/notifications"
-omarchy notification send -u normal --image "$icons/success.svg" "Unduhan selesai" "The Dusk Gate tersimpan di Unduhan."
+omarchy notification send -u normal --image "$icons/success.svg" "Download complete" "The Dusk Gate is in your Downloads folder."
 ```

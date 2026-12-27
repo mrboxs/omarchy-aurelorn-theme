@@ -1,46 +1,48 @@
-# Aurelorn · Terminal & Developer Experience
+# Aurelorn · Terminal and developer experience
 
-[Integrasi](../README.md) · [Palet](../../colors.toml) · [Acuan sintaks](../../vscode-theme.json)
+[Integrations](../README.md) · [Palette](../../colors.toml) · [Syntax reference](../../vscode-theme.json)
 
-## Mencoba di terminal
+## Try it in your terminal
 
-Buka jendela Zsh baru dan mulai ulang Neovim setelah pemasangan pertama. Sesudah itu, Zsh membaca perubahan tema saat menampilkan prompt berikutnya. Tekan Enter pada baris kosong untuk menyegarkan prompt. Buka ulang Lazygit dan FZF yang sudah berjalan untuk memuat palet baru.
+After the first install, open a new Zsh window and restart Neovim. From then on, Zsh picks up theme changes at the next prompt. Press **Enter** on an empty line to refresh it. Reopen any running Lazygit and FZF sessions to load the new palette.
 
-| Aplikasi | Cara memeriksa |
+| App | What to check |
 | --- | --- |
-| Starship | Jalankan `true`, lalu `false`. Centang hijau berubah menjadi `× 1` dan pedang merah. Di bawah 90 kolom prompt memakai jalur dan cabang yang lebih pendek. Untuk mengganti pedang dengan `>`, gunakan `export AURELORN_ASCII=1`. Kembalikan dengan `unset AURELORN_ASCII`. |
-| Neovim | Buka kode TypeScript atau Lua. Periksa nama fungsi biru tebal, kata kunci ungu tegak, properti merah, serta komentar miring. Gunakan `:Inspect` pada token untuk melihat sumber sorotan. |
-| btop | Pilih sebuah proses. Teks gading terang di atas hijau tetap terbaca saat grafik CPU bergerak dari teal ke sage dan emas. Suhu memakai skala terpisah. |
-| Lazygit | Bandingkan `lazygit` dengan `<leader>gg` dan `<leader>gG` di LazyVim. Panel fokus bertepi emas. Simbol Git membedakan perubahan yang sudah masuk staging dari yang masih di direktori kerja. |
-| tmux | Alt + 8 memilih VIII jika jendela 8 tersedia. I hingga X hanya mengubah label. Indeks berikutnya tetap desimal. Di bawah 90 kolom nama mesin disembunyikan untuk memberi ruang pada COPY, PREFIX, dan ZOOM. |
-| FZF | Gunakan pintasan pencarian berkas FZF yang sudah terpasang. Di Zsh tanpa widget FZF, tekan **Ctrl + X** lalu **Ctrl + T** jika kombinasi itu kosong. Tab menandai berkas, Enter menyisipkan jalur, Esc membatalkan. Panel pratinjau muncul mulai 90 kolom. |
-| Herdr TUI | Bandingkan tab aktif, ruang kerja, dan baris agen. Status agen memakai simbol dan teks bawaan Herdr. Di profil Omarchy, bagi panel lalu tekan Ctrl + Space disusul Z untuk melihat ZOOM. |
+| Starship | Run `true`, then `false`. The green check mark changes to `× 1` and a red sword. Below 90 columns, the prompt shortens the path and branch name. Run `export AURELORN_ASCII=1` to replace the sword with `>`. Run `unset AURELORN_ASCII` to bring it back. |
+| Neovim | Open a TypeScript or Lua file. Look for bold blue function names, upright purple keywords, red properties, and italic comments. Run `:Inspect` on a token to see which rules highlight it. |
+| btop | Select a process. Bright ivory text stays legible against green as the CPU graph shifts from teal through sage to gold. Temperature uses a separate scale. |
+| Lazygit | Compare `lazygit` in the terminal with `<leader>gg` and `<leader>gG` in LazyVim. The focused panel has a gold border. Git symbols distinguish staged changes from unstaged changes. |
+| tmux | **Alt + 8** selects VIII if window 8 exists. Roman numerals I through X change only the labels. Higher indices stay decimal. Below 90 columns, the hostname disappears to make room for COPY, PREFIX, and ZOOM. |
+| FZF | Use your existing FZF file search shortcut. If Zsh has no FZF file widget and the key sequence is free, press **Ctrl + X**, then **Ctrl + T**. **Tab** marks files, **Enter** inserts paths, and **Esc** cancels. The preview pane appears at 90 columns or wider. |
+| Herdr TUI | Compare the active tab, workspace, and agent rows. Herdr keeps its own status symbols and labels. In the Omarchy profile, split a pane and press **Ctrl + Space**, then **Z** to see ZOOM. |
 
-## Pemasangan
+## Install
 
-Pasang tema dasar dengan nama `aurelorn`. Jalankan dari akar repo lengkap menggunakan Python 3.11 atau lebih baru di Omarchy. Installer mengikuti struktur konfigurasi Omarchy 4.6.3-1. Pertahankan inisialisasi Starship yang sudah ada di Zsh serta Aether v3 dan Snacks di LazyVim.
+Install the base theme as `aurelorn`. Run the installer from the root of the full repository on Omarchy with Python 3.11 or later. It uses the Omarchy 4.6.3-1 configuration layout. Keep your existing Starship initialization in Zsh and your Aether v3 and Snacks setup in LazyVim.
 
 ```sh
 python3 -B extras/terminal/install.py
 ```
 
-Jalankan kembali setelah memperbarui integrasi atau mengubah konfigurasi Starship. Saat tema lain aktif, pilih Aurelorn dari menu tema untuk mengaktifkannya. Tidak perlu menjalankan ulang perintah ganti tema saat Aurelorn sudah aktif.
+Run the installer again after updating the integration or changing your Starship configuration. If another theme is active, choose Aurelorn from the theme menu. If Aurelorn is already active, the installer applies the changes without switching themes.
 
-- **Pemasangan lokal.** Aset tambahan disalin ke `$XDG_DATA_HOME/aurelorn/terminal` atau `~/.local/share/aurelorn/terminal`. Hook `65-aurelorn-terminal` berjalan pada `theme-set` dan `post-boot`. Installer menghindari penimpaan aset yang telah disunting. Blok startup ditambahkan ke profil Zsh dan tmux yang sudah ada. Neovim dan Fish memakai tautan tersendiri.
-- **Prompt dan pencarian.** Tiga profil Starship dibuat dari konfigurasi pengguna. Simbol bahasa dan modul khusus tetap tersedia. Jalur tunggal atau modul pribadi yang sangat panjang masih bisa membuat baris terlipat. FZF memakai opsi warna tambahan di Zsh dan Fish. Pratinjau memakai `bat` bila tersedia, dengan pembaca teks sederhana sebagai cadangan. Pratinjau milik pengguna tetap didahulukan. Riwayat shell tidak diberi pembaca berkas.
-- **Editor dan Git.** Aturan Aether mencakup grup dasar, Tree-sitter, dan LSP. Zsh dan Snacks memuat `lazygit.yml` di akhir daftar konfigurasi. Awalan cabang kerja seperti `feat/` dan `fix/` berwarna hijau. Tanda `*` mengikuti cabang aktif. Git dan pager tetap mengendalikan isi diff dan sebagian warna commit.
-- **Sesi.** tmux menyimpan nilai global sebelum menerapkan gaya dan mempertahankan penggantian lokal tiap sesi. Untuk Herdr TUI 0.9.5, installer menggabungkan [pengaturan visual](herdr.toml) ke `~/.config/herdr/config.toml` bila aplikasi dan profilnya tersedia. Kandidat diperiksa dengan `herdr config check` sebelum ditulis. [Konfigurasi Herdr](https://herdr.dev/tui/docs/configuration/#theme) dimuat ulang bila server berjalan. Pintasan dan tata letak mengikuti profil pengguna.
-- **btop.** [btop.theme](../../btop.theme) merupakan bagian tema dasar. Gunakan `color_theme = "current"` dan tautan tema bawaan Omarchy. Installer menyelaraskan salinan lokal dan tema aktif tanpa mengganti wallpaper.
+- **Local files.** The installer copies assets to `$XDG_DATA_HOME/aurelorn/terminal` or `~/.local/share/aurelorn/terminal` and preserves local edits. The `65-aurelorn-terminal` hook runs on `theme-set` and `post-boot`. The installer adds startup blocks to existing Zsh and tmux profiles. Neovim and Fish use separate symlinks.
+- **Prompt and search.** The installer builds three Starship profiles from your configuration, keeping language symbols and custom modules. A long path component or custom module can still wrap the prompt. FZF adds color options in Zsh and Fish. File previews use `bat` when available and a plain text reader otherwise. Your own preview commands take priority. Shell history search never invokes the file previewer.
+- **Editor and Git.** Aether rules cover the base highlight groups, Tree-sitter, and LSP. Zsh and Snacks load `lazygit.yml` last. Branches with prefixes such as `feat/` and `fix/` appear in green. An asterisk (`*`) marks the current branch. Git and your pager still control diff content and some commit colors.
+- **Sessions.** tmux saves global settings before applying the theme and preserves overrides for each session. If Herdr TUI 0.9.5 and its profile are present, the installer merges [visual settings](herdr.toml) into `~/.config/herdr/config.toml`. It validates the result with `herdr config check` before writing the file and reloads the [Herdr configuration](https://herdr.dev/tui/docs/configuration/#theme) if the server is running. Your keybindings and layout stay intact.
+- **btop.** The base theme includes [btop.theme](../../btop.theme). Use `color_theme = "current"` with Omarchy’s default theme symlink. The installer syncs the local and active copies without changing your wallpaper.
 
-## Pemulihan dan pemeriksaan
+## Restore settings and run checks
 
-Saat keluar dari Aurelorn, hook memulihkan pengaturan tmux dan nilai Herdr yang masih sama dengan hasil pemasangan. Catatan pemulihan Herdr tersimpan di `~/.local/state/omarchy/aurelorn-terminal-herdr.json` selama aktif. Untuk melepas integrasi tambahan, jalankan perintah berikut, lalu buka terminal dan Neovim baru. Tema dasar beserta warna btop tetap tersedia.
+When you switch away from Aurelorn, the hook restores tmux and Herdr settings that still match the values Aurelorn applied. While the theme is active, Herdr’s restore data lives in `~/.local/state/omarchy/aurelorn-terminal-herdr.json`.
+
+To remove the optional integrations, run the command below, then open a new terminal and restart Neovim. The base theme and btop colors remain available.
 
 ```sh
 python3 -B extras/terminal/install.py --remove
 ```
 
-Tes otomatis menggunakan direktori sementara dan soket tmux terpisah. Tes editor memerlukan Aether, Snacks, Lazygit, dan parser Tree-sitter untuk Lua serta TypeScript. Tes Python untuk aplikasi yang tidak tersedia dilewati.
+The automated tests use temporary directories and a separate tmux socket. The editor test requires Aether, Snacks, Lazygit, and Tree-sitter parsers for Lua and TypeScript. The Python suite skips tests for unavailable apps.
 
 ```sh
 python3 -B -m unittest discover -s extras/terminal -v
