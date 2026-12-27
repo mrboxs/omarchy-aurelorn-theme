@@ -64,7 +64,15 @@
         color: var(--aurelorn-bright) !important;
       }
 
+      /* Zen uses a separate New Tab button while its floating address bar is open. */
+      & #tabs-newtab-button[in-urlbar] {
+        background-color: var(--aurelorn-selection) !important;
+        color: var(--aurelorn-bright) !important;
+      }
+
       & #urlbar {
+        /* Keep placeholder text legible against the dark field on light desktops. */
+        color-scheme: dark !important;
         --toolbar-field-color: var(--aurelorn-text) !important;
         --toolbar-field-focus-color: var(--aurelorn-bright) !important;
         --toolbar-field-text-color: var(--aurelorn-text) !important;

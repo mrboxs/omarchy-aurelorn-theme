@@ -77,6 +77,56 @@ class Hooks(unittest.TestCase):
         self.assertEqual(self.gtk, "custom")
         self.assertEqual(self.default.read_text(), "[Icon Theme]\nInherits=user\n")
 
+    def test_install_shibumi_after_identity(self):
+        activate.sync()
+        config = json.loads(self.shell.read_text())
+        config["bar"] = {"id": "hancore.shibumi.bar", "layout": {
+            "left": [{"id": "hancore.shibumi.workspaces"}]}}
+        shibumi = {"presentation": {"shellStyle": "shibumi"},
+                   "workspace": {"style": "dots"}, "order": {"left": ["G2"]}}
+        config["plugins"].append({"id": "hancore.shibumi.state", "shibumi": shibumi})
+        self.shell.write_text(json.dumps(config))
+        plugin = activate.CONFIG / "plugins/aurelorn.workspaces"
+        plugin.mkdir(parents=True)
+        (plugin / "manifest.json").write_text("{}")
+
+        # The user can enable numeric labels after installing the plugin.
+        activate.sync()
+        self.assertEqual(json.loads(self.shell.read_text()), config)
+        shibumi["workspace"]["style"] = "numbers"
+        self.shell.write_text(json.dumps(config))
+        activate.sync()
+        activate.sync("aurelorn")
+        active = json.loads(self.shell.read_text())
+        self.assertEqual(active["plugins"][-1]["shibumi"]["order"]["left"],
+                         ["G:aurelorn.workspaces"])
+        activate.sync(remove=True)
+        restored = json.loads(self.shell.read_text())
+        self.assertEqual(restored["plugins"], config["plugins"][1:])
+        self.assertEqual(restored["bar"], config["bar"])
+        self.assertNotIn("disabledPlugins", restored)
+        self.assertEqual(self.gtk, "previous")
+
+    def test_default_only_shell(self):
+        defaults = self.shell.with_name("packaged.json")
+        self.shell.rename(defaults)
+        before = defaults.read_bytes()
+        with patch.object(activate, "SHELL_DEFAULTS", defaults):
+            activate.sync()
+            self.assertEqual(json.loads(self.shell.read_text())["plugins"], [{"id": "aurelorn.dock"}])
+            activate.sync(remove=True)
+            self.assertFalse(self.shell.exists())
+
+            activate.sync()
+            config = json.loads(self.shell.read_text())
+            config["dock"] = {"pinned": ["custom"]}
+            self.shell.write_text(json.dumps(config))
+            activate.sync(remove=True)
+            restored = json.loads(before)
+            restored["dock"] = config["dock"]
+            self.assertEqual(json.loads(self.shell.read_text()), restored)
+        self.assertEqual(defaults.read_bytes(), before)
+
 
 class CursorFormats(unittest.TestCase):
     def test_artwork_and_hotspots(self):

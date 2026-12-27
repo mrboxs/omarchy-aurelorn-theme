@@ -25,6 +25,8 @@ python3 -B extras/motion/install.py
 
 The installer validates the proposed configuration with `Hyprland --verify-config` and backs up your files under `~/.local/state/omarchy/backups/aurelorn-motion.*` before changing them. In a running Hyprland session, it reloads the configuration and checks `hyprctl configerrors`. If the reload fails, it restores the previous profile. Run the same command again to update.
 
+If the checker exits on SIGSEGV before it reports a parsing result, the installer retries once. A configuration error or a second failure stops setup before it changes your files. The error message includes the checker’s output and exit status.
+
 **Open a new Foot window once** to load the background color matching mode. Omarchy updates colors and alpha in existing terminals.
 
 To remove Cinematic Motion, run the command below. It removes the Aurelorn block from `~/.config/hypr/looknfeel.lua` and the alpha settings that Aurelorn manages. Desktop Identity stays installed. Its screensaver keeps the original sweep of gold light without the fireflies.

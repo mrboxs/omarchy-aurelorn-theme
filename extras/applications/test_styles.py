@@ -31,7 +31,11 @@ class Selectors(unittest.TestCase):
         self.page.set_content(html)
         if defaults:
             self.page.add_style_tag(content=defaults)
-        self.page.add_style_tag(path=SOURCE / sheet)
+        css = (SOURCE / sheet).read_text()
+        # Chromium does not recognize Gecko's browser-document guard.
+        if sheet == "zen/aurelorn.css":
+            css = css.replace('@-moz-document url("chrome://browser/content/browser.xhtml")', '@media all')
+        self.page.add_style_tag(content=css)
 
     def check(self, selector, key, value):
         computed = self.page.locator(selector).evaluate(
@@ -41,6 +45,19 @@ class Selectors(unittest.TestCase):
     def check_selection(self, selector):
         self.check(selector, "background-color", SELECT)
         self.check(selector, "box-shadow", "none")
+
+    def test_zen_new_tab_on_light_desktop(self):
+        self.scene("zen/aurelorn.css", """
+          <div id="main-window">
+            <button id="tabs-newtab-button" in-urlbar="true">New Tab</button>
+            <div id="urlbar"><div class="urlbar-background"></div></div>
+          </div>""", "#urlbar { color-scheme: light; }")
+        self.check_selection("#tabs-newtab-button")
+        self.check("#tabs-newtab-button", "color", IVORY)
+        self.check("#urlbar", "color-scheme", "dark")
+        self.check(".urlbar-background", "background-color", "rgb(11, 18, 17)")
+        self.page.locator("#main-window").evaluate("el=>el.setAttribute('privatebrowsingmode','temporary')")
+        self.check("#urlbar", "color-scheme", "light")
 
     def test_music(self):
         self.scene("spotify/user.css", """

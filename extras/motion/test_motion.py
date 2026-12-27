@@ -1,6 +1,7 @@
 """Exercise the installer and Foot in a temporary home without a live compositor."""
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,47 @@ from unittest.mock import patch
 
 import foot
 import install
+
+
+class Preflight(unittest.TestCase):
+    @patch("install.time.sleep")
+    @patch("install.subprocess.run")
+    def test_retry_only_before_parsing_result(self, run, sleep):
+        interrupted = subprocess.CompletedProcess([], -signal.SIGSEGV, stdout="Starting")
+        success = subprocess.CompletedProcess([], 0, stdout="Config parsing result:\nconfig ok")
+        run.side_effect = [interrupted, success]
+        install.preflight(b"-- proposed profile")
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_args_list[0], run.call_args_list[1])
+        sleep.assert_called_once()
+
+        run.reset_mock()
+        run.side_effect = [interrupted, interrupted]
+        with self.assertRaisesRegex(RuntimeError, "left your files unchanged"):
+            install.preflight(b"-- proposed profile")
+        self.assertEqual(run.call_count, 2)
+
+        run.reset_mock()
+        run.side_effect = [subprocess.CompletedProcess(
+            [], -signal.SIGSEGV, stdout="Config parsing result:\nInvalid option")]
+        with self.assertRaisesRegex(RuntimeError, "Invalid option"):
+            install.preflight(b"-- proposed profile")
+        run.assert_called_once()
+
+    @patch("install.subprocess.run")
+    def test_incomplete_or_failed_check_keeps_diagnostics(self, run):
+        for code, output, status in (
+            (0, "Loading config", "exit code 0"),
+            (1, "Invalid option", "exit code 1"),
+            (-15, "Loading config", "signal 15"),
+        ):
+            with self.subTest(code=code):
+                run.return_value = subprocess.CompletedProcess([], code, stdout=output)
+                with self.assertRaises(RuntimeError) as error:
+                    install.preflight(b"-- proposed profile")
+                self.assertIn(status, str(error.exception))
+                self.assertIn("left your files unchanged", str(error.exception))
+                self.assertIn(output, str(error.exception))
 
 
 class Motion(unittest.TestCase):

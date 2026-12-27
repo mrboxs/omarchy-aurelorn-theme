@@ -16,6 +16,7 @@ CONFIG = HOME / ".config/omarchy"
 STATE = HOME / ".local/state/omarchy"
 SAVED = STATE / "aurelorn-identity.json"
 SHELL = CONFIG / "shell.json"
+SHELL_DEFAULTS = Path(os.environ.get("OMARCHY_PATH") or "/usr/share/omarchy") / "config/omarchy/shell.json"
 ICONS = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "icons"
 DEFAULT = ICONS / "default/index.theme"
 INHERIT = Path(__file__).resolve().with_name("default.theme")
@@ -34,6 +35,11 @@ def write_json(path, data):
     os.replace(out.name, path)
 
 
+def shell_source():
+    # A fresh Omarchy profile can run entirely from the packaged defaults.
+    return SHELL if os.path.lexists(SHELL) else SHELL_DEFAULTS
+
+
 def shell_settings(config, saved, active):
     """Match the Shell's clone restore convention and keep all existing pins."""
     if active:
@@ -46,8 +52,6 @@ def shell_settings(config, saved, active):
             config.setdefault("disabledPlugins", []).append(NATIVE)
             if DOCK not in config.setdefault("cloneSourceRestores", []):
                 config["cloneSourceRestores"].append(DOCK)
-        if (CONFIG / "plugins/aurelorn.workspaces/manifest.json").is_file():
-            saved["workspaces"] = settings.activate(config)
     else:
         if saved.get("dock") and DOCK in config.get("cloneSourceRestores", []):
             config["plugins"] = [p for p in config.get("plugins", []) if p.get("id") != DOCK]
@@ -96,24 +100,39 @@ def sync(request=None, remove=False):
     saved = json.loads(SAVED.read_text()) if SAVED.exists() else {}
     if not active and not saved:
         return
-    if active and saved:
+    # Shibumi can be installed after the first activation. Apply its new
+    # widget without capturing the Aurelorn dock and cursors as defaults.
+    resuming = active and bool(saved)
+    add_widget = (active and saved.get("workspaces") is None
+                  and (CONFIG / "plugins/aurelorn.workspaces/manifest.json").is_file())
+    if resuming and not add_widget:
         cursors(saved, True)
         return
 
-    raw = SHELL.read_bytes()
+    source = shell_source()
+    raw = source.read_bytes()
     config = json.loads(raw)
-    if active:
+    if active and not resuming:
         previous = cursor_theme()
         size = os.environ.get("HYPRCURSOR_SIZE") or output("gsettings", "get", SCHEMA, "cursor-size")
         saved = dict(gtk=previous, size=int(size),
                      hypr=os.environ.get("HYPRCURSOR_THEME") or os.environ.get("XCURSOR_THEME") or previous)
-    shell_settings(config, saved, active)
-    if SHELL.read_bytes() != raw:
+        if source == SHELL_DEFAULTS:
+            saved["createdShell"] = True
+    if not resuming:
+        shell_settings(config, saved, active)
+    if add_widget:
+        saved["workspaces"] = settings.activate(config)
+    if shell_source() != source or source.read_bytes() != raw:
         raise RuntimeError("Shell settings changed during setup. Run setup again.")
-    if active:
+    if active and (not resuming or saved.get("workspaces") is not None):
         write_json(SAVED, saved)
-    if config != json.loads(raw):
-        write_json(SHELL, config)
+    if config != json.loads(raw) and (active or source == SHELL):
+        if (not active and saved.get("createdShell") and not SHELL.is_symlink()
+                and SHELL_DEFAULTS.is_file() and config == json.loads(SHELL_DEFAULTS.read_bytes())):
+            SHELL.unlink()
+        else:
+            write_json(SHELL, config)
     cursors(saved, active)
     if not active:
         SAVED.unlink()

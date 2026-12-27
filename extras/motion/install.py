@@ -6,6 +6,7 @@ import hashlib
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -89,11 +90,23 @@ package.preload["hypr.looknfeel"] = function()
 end
 dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
 """)
-        result = subprocess.run(["Hyprland", "--verify-config", "-c", entry],
-                                env=dict(os.environ, AURELORN_CHECK=tmp),
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        # Hyprland 0.57.2 can exit on SIGSEGV before reporting a parsing
+        # result in a nested session. Never retry a reported config error.
+        for attempt in range(2):
+            result = subprocess.run(["Hyprland", "--verify-config", "-c", entry],
+                                    env=dict(os.environ, AURELORN_CHECK=tmp),
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if (attempt or result.returncode != -signal.SIGSEGV
+                    or "Config parsing result" in result.stdout):
+                break
+            print("Hyprland --verify-config stopped on SIGSEGV. Retrying once.", file=sys.stderr)
+            time.sleep(0.25)
         if result.returncode or "config ok" not in result.stdout:
-            raise RuntimeError(result.stdout)
+            status = (f"signal {-result.returncode}" if result.returncode < 0
+                      else f"exit code {result.returncode}")
+            raise RuntimeError(
+                f"Hyprland --verify-config did not confirm the proposed configuration ({status}). "
+                "Cinematic Motion left your files unchanged.\n" + result.stdout)
 
 
 def write_look(data):

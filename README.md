@@ -23,6 +23,12 @@ omarchy theme install https://github.com/mrboxs/omarchy-aurelorn-theme.git
 
 The first wallpaper is **The Dusk Gate**. Its [four-second mist intro](backgrounds/intros/00-the-dusk-gate.mp4) plays when animations and wallpaper intros are enabled. If you have a personal wallpaper or a saved selection, Omarchy may show that instead.
 
+## Update
+
+Run `omarchy theme update` to pull changes for **all** installed Git themes. Once the update succeeds, run `omarchy theme refresh` to rebuild the active theme without cycling the wallpaper. If Git reports a conflict, save your edits before retrying. Reinstalling removes the entire Aurelorn checkout, including untracked files.
+
+Rerun the installers for the [optional integrations](#setup-guides) you use. See [compatibility and recovery](COMPATIBILITY.md) for the tested versions, display setups and performance measurements.
+
 ## What’s included
 
 - **Desktop** — A [Forest & Antique Gold palette](colors.toml) for the shell and terminal, with styling for [menus](shell.menu.toml), [notifications](shell.notifications.toml) and the [lock screen](shell.lock.toml).

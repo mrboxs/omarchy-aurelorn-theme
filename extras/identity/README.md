@@ -48,6 +48,10 @@ On Wayland, Qt 6.12 maps `UpArrowCursor` to `n-resize`. You’ll also see a sing
 
 ## Update or remove
 
+If you add Shibumi V1 after installing Desktop Identity, rerun the installer while Aurelorn is active. It enables Roman numerals on a supported numeric workspace widget and keeps the original dock and cursor settings for restoration.
+
+On a fresh profile without `~/.config/omarchy/shell.json`, the installer starts from Omarchy’s packaged defaults. When you switch away, it removes the generated file only if the restored settings still match those defaults. Your subsequent edits stay in place.
+
 Run the installer again after updating Omarchy, Shibumi, or the design assets. If the shell still shows the previous QML version, run `omarchy restart shell` while the screen is unlocked. The installer stops if it encounters an unfamiliar plugin structure, personal files at the install location, or local edits to installed files.
 
 When you switch away from Aurelorn, the hook restores the dock, widget, and cursor settings saved in `~/.local/state/omarchy/aurelorn-identity.json`. The screensaver launcher passes requests to Omarchy while another theme is active. To remove the local plugins, hook, launcher, and generated cursors, run this command from the repository root.
