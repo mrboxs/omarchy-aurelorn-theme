@@ -125,7 +125,7 @@ The [Obsidian snippet](extras/applications/README.md) gives headings a gold seri
 | --- | --- |
 | [Shell integrations](extras/README.md) | Fastfetch, a lock screen symbol, Shibumi V1 accents and notification icons |
 | [Desktop identity](extras/identity/README.md) | 28 cursor designs, an animated screensaver, app launcher styling and Roman numeral workspaces |
-| [Terminal and developer experience](extras/terminal/README.md) | Starship, Neovim, Lazygit, tmux, FZF and Herdr |
+| [Terminal and developer experience](extras/terminal/README.md) | Moonwatch for Starship, Neovim, Lazygit, tmux, FZF and Herdr |
 | [Cinematic motion](extras/motion/README.md) | Window and workspace animations, translucent terminals and screensaver fireflies |
 | [Application ecosystem](extras/applications/README.md) | Spotify, Vesktop, Zen, Chromium, Obsidian, GTK and Qt styling |
 

@@ -25,7 +25,7 @@ _aurelorn_environment() {
   local dir=$_aurelorn_dir profile=off
   if [[ -f $dir/active ]]; then
     profile=starship.toml
-    (( COLUMNS && COLUMNS < 90 )) && profile=starship-compact.toml
+    (( COLUMNS && COLUMNS < 76 )) && profile=starship-compact.toml
     [[ ${AURELORN_ASCII:-0} == 1 ]] && profile=starship-ascii.toml
   fi
   [[ $profile != ${_aurelorn_profile-} ]] || return 0

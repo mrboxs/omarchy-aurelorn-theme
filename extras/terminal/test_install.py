@@ -126,20 +126,26 @@ class Installer(unittest.TestCase):
         self.env.update(FZF_DEFAULT_OPTS="--cycle", FZF_CTRL_T_OPTS="--preview=custom",
                         STARSHIP_CONFIG="/tmp/personal.toml", LG_CONFIG_FILE="one,two")
         result = self.command("zsh", "-i", "-c", """
-            COLUMNS=60; _aurelorn_environment
+            COLUMNS=75; _aurelorn_environment
             print -r -- "${STARSHIP_CONFIG:t} $FZF_CTRL_T_OPTS"
-            COLUMNS=120; _aurelorn_environment
+            COLUMNS=76; _aurelorn_environment
             print -r -- "${STARSHIP_CONFIG:t} $FZF_DEFAULT_OPTS"
             print -r -- "$LG_CONFIG_FILE"
+            AURELORN_ASCII=1; _aurelorn_environment
+            print -r -- "${STARSHIP_CONFIG:t}"
+            unset AURELORN_ASCII; _aurelorn_environment
+            print -r -- "${STARSHIP_CONFIG:t}"
             rm "$AURELORN_TERMINAL_DIR/active"
             _aurelorn_environment
             print -r -- "$STARSHIP_CONFIG $FZF_DEFAULT_OPTS $FZF_CTRL_T_OPTS $LG_CONFIG_FILE"
         """)
         lines = result.stdout.splitlines()
         self.assertEqual(lines[0], "starship-compact.toml --preview=custom")
+        self.assertTrue(lines[1].startswith("starship.toml "))
         self.assertEqual(lines[1].count("--color="), 1)
         self.assertEqual(lines[2], f"one,two,{self.assets}/lazygit.yml")
-        self.assertEqual(lines[3], "/tmp/personal.toml --cycle --preview=custom one,two")
+        self.assertEqual(lines[3:5], ["starship-ascii.toml", "starship.toml"])
+        self.assertEqual(lines[5], "/tmp/personal.toml --cycle --preview=custom one,two")
 
     @unittest.skipUnless(shutil.which("fish"), "requires Fish")
     def test_fish(self):

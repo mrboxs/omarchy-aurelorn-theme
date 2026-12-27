@@ -8,13 +8,19 @@ After the first install, open a new Zsh window and restart Neovim. From then on,
 
 | App | What to check |
 | --- | --- |
-| Starship | Run `true`, then `false`. The green check mark changes to `× 1` and a red sword. Below 90 columns, the prompt shortens the path and branch name. Run `export AURELORN_ASCII=1` to replace the sword with `>`. Run `unset AURELORN_ASCII` to bring it back. |
+| Starship · Moonwatch | A crescent marks the path and Git branch on the left. The clock and exit status sit on the right. Run `sleep 3` to see the duration, then `false` to turn the gold `◈` red and show `× 1`. Run `true` to restore the green check. |
 | Neovim | Open a TypeScript or Lua file. Look for bold blue function names, upright purple keywords, red properties, and italic comments. Run `:Inspect` on a token to see which rules highlight it. |
 | btop | Select a process. Bright ivory text stays legible against green as the CPU graph shifts from teal through sage to gold. Temperature uses a separate scale. |
 | Lazygit | Compare `lazygit` in the terminal with `<leader>gg` and `<leader>gG` in LazyVim. The focused panel has a gold border. Git symbols distinguish staged changes from unstaged changes. |
 | tmux | **Alt + 8** selects VIII if window 8 exists. Roman numerals I through X change only the labels. Higher indices stay decimal. Below 90 columns, the hostname disappears to make room for COPY, PREFIX, and ZOOM. |
 | FZF | Use your existing FZF file search shortcut. If Zsh has no FZF file widget and the key sequence is free, press **Ctrl + X**, then **Ctrl + T**. **Tab** marks files, **Enter** inserts paths, and **Esc** cancels. The preview pane appears at 90 columns or wider. |
 | Herdr TUI | Compare the active tab, workspace, and agent rows. Herdr keeps its own status symbols and labels. In the Omarchy profile, split a pane and press **Ctrl + Space**, then **Z** to see ZOOM. |
+
+### Moonwatch in Zsh
+
+The second line stays clear for input. The first line shows the local time when Zsh draws the prompt, with elapsed time for commands that take at least two seconds by default. Below 76 columns, the prompt shortens the path, branch and runtime versions. The compact profile keeps the clock and exit status visible.
+
+Use a Nerd Font for the crescent and branch icons. Run `export AURELORN_ASCII=1` for a plain divider and a `>` prompt. Run `unset AURELORN_ASCII` to bring back the symbols.
 
 ## Install
 

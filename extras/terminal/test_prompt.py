@@ -73,8 +73,8 @@ class Prompt(unittest.TestCase):
         (repo / "active.py").write_text("active = True\n")
         self.env["VIRTUAL_ENV"] = str(repo / ".venv")
 
-        def prompt(cwd, width, status, keymap="viins"):
-            result = self.command("starship", "prompt", "-s", str(status), "-d", "3000",
+        def prompt(cwd, width, status, keymap="viins", duration=3000):
+            result = self.command("starship", "prompt", "-s", str(status), "-d", str(duration),
                                   "-w", str(width), "-k", keymap, cwd=cwd)
             self.assertNotIn("WARN", result.stderr)
             return ANSI.sub("", result.stdout).strip().splitlines()
@@ -82,15 +82,28 @@ class Prompt(unittest.TestCase):
         for width, suffix in [(60, "-compact"), (90, ""), (120, ""), (60, "-ascii")]:
             self.env["STARSHIP_CONFIG"] = str(self.profiles / f"starship{suffix}.toml")
             top, bottom = prompt(repo, width, 127)
-            self.assertLess(len(top), width)
+            # The fill module should reach the edge without wrapping past it.
+            self.assertEqual(len(top), width)
             for token in ("aurelorn", "feat/", "+1 ~1", "py ", ".venv", "3s", "127"):
                 self.assertIn(token, top)
-            self.assertEqual(bottom, ">" if suffix == "-ascii" else "󰓥")
+            if suffix == "-ascii":
+                self.assertTrue(top.isascii())
+                self.assertRegex(top, r"-+\* 3s \d\d:\d\d x 127 $")
+                self.assertEqual(bottom, ">")
+            else:
+                self.assertTrue(top.startswith(" "))
+                self.assertIn("branch feat/", top)
+                rule = "─+◆ 3s " if suffix else "─+ ◆ 3s · "
+                self.assertRegex(top, rule + r"\d\d:\d\d × 127 $")
+                self.assertEqual(bottom, "◈")
+        self.env.pop("VIRTUAL_ENV")
         self.env["STARSHIP_CONFIG"] = str(self.profiles / "starship.toml")
-        top, bottom = prompt(self.root, 90, 0)
-        self.assertNotIn("──", top)
-        self.assertTrue(top.endswith("✓"))
-        self.assertEqual(bottom, "󰓥")
+        top, bottom = prompt(self.root, 76, 0, duration=1999)
+        self.assertEqual(len(top), 76)
+        self.assertRegex(top, r"^ ~ ─+ ◆ \d\d:\d\d ✓$")
+        self.assertEqual(bottom, "◈")
+        top, _ = prompt(self.root, 76, 0, duration=2000)
+        self.assertRegex(top, r"^ ~ ─+ ◆ 2s · \d\d:\d\d ✓$")
         self.env["STARSHIP_SHELL"] = "zsh"
         self.assertIn("❮", prompt(repo, 90, 0, "vicmd")[1])
 
