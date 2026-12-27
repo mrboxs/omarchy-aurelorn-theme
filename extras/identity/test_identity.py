@@ -1,0 +1,226 @@
+"""Check the desktop hooks and the cursor build without touching a live session."""
+import io
+import json
+import os
+from pathlib import Path
+from struct import unpack_from
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from PIL import Image
+
+import activate
+from cursors import build as cursors
+
+
+class Hooks(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        self.theme = root / "current/theme.name"
+        self.theme.parent.mkdir()
+        self.theme.write_text("aurelorn")
+        self.shell = root / "shell.json"
+        self.shell.write_text('{"version": 1, "idle": {"screensaver": 150, "lock": 300}}')
+        self.default = root / "icons/default/index.theme"
+        self.enterContext(patch.multiple(
+            activate, STATE=root, CONFIG=root, SHELL=self.shell, SAVED=root / "saved.json",
+            DEFAULT=self.default))
+        self.enterContext(patch.dict(os.environ, HYPRLAND_INSTANCE_SIGNATURE="test",
+                                    HYPRCURSOR_THEME="previous", HYPRCURSOR_SIZE="32"))
+        self.gtk = "previous"
+        self.calls = []
+
+        def mock_output(command, *args):
+            if command == "hyprctl":
+                self.calls.append(args)
+                return "ok"
+            self.assertEqual(command, "gsettings")
+            if args[0] == "set":
+                self.gtk = args[-1]
+            return repr(self.gtk)
+
+        self.enterContext(patch.object(activate, "output", mock_output))
+
+    def test_theme_change(self):
+        before = json.loads(self.shell.read_text())
+        activate.sync()
+        activate.sync("aurelorn")
+        activate.sync("obsolete")
+        self.assertTrue(self.default.is_symlink())
+        self.assertEqual(self.gtk, "Aurelorn")
+        self.assertEqual(self.calls, [("setcursor", "Aurelorn", "32")] * 2)
+        current = json.loads(self.shell.read_text())
+        self.assertEqual(current["plugins"], [{"id": "aurelorn.dock"}])
+        current["dock"] = before["dock"] = {"pinned": ["custom"]}
+        self.shell.write_text(json.dumps(current))
+        self.theme.write_text("forest")
+        activate.sync("forest")
+        self.assertEqual(json.loads(self.shell.read_text()), before)
+        self.assertFalse(self.default.is_symlink())
+        self.assertEqual(self.gtk, "previous")
+        self.assertEqual(self.calls[-1], ("setcursor", "previous", "32"))
+
+    def test_respect_existing_preferences(self):
+        self.default.parent.mkdir(parents=True)
+        self.default.write_text("[Icon Theme]\nInherits=user\n")
+        self.shell.write_text('{"disabledPlugins":["omarchy.dock"]}')
+        before = self.shell.read_bytes()
+        activate.sync()
+        self.assertEqual(self.shell.read_bytes(), before)
+        self.gtk = "custom"
+        self.theme.unlink()
+        activate.sync(remove=True)
+        self.assertEqual(self.gtk, "custom")
+        self.assertEqual(self.default.read_text(), "[Icon Theme]\nInherits=user\n")
+
+
+class CursorFormats(unittest.TestCase):
+    def test_artwork_and_hotspots(self):
+        artwork = cursors.artwork()
+        self.assertEqual(len(artwork), 28)
+        badges = {"Context Menu", "Progress", "Help", "Copy", "Alias", "No Drop", "DND Ask"}
+        for index, size in enumerate(cursors.SIZES):
+            seen = set()
+            tip = {24: (2, 2), 32: (3, 2), 48: (4, 3)}[size]
+            images = {name: list(cursors.frames(name, data, static=True))[index][0]
+                      for name, data in artwork.items()}
+            upper = (0, 0, size, size // 3)
+            reference = images["Default"].crop(upper).tobytes()
+            for name, image in images.items():
+                with self.subTest(size=size, name=name):
+                    alpha = image.getchannel("A")
+                    left, top, right, bottom = alpha.getbbox()
+                    self.assertGreaterEqual(min(left, top, size - right, size - bottom), 1)
+                    hotspot = tuple(artwork[name]["hot"][str(size)])
+                    self.assertGreaterEqual(alpha.getpixel(hotspot), 240)
+                    if name == "Default" or name in badges:
+                        self.assertEqual(hotspot, tip)
+                        # The badges must never shift or redraw the upper part of the arrow.
+                        self.assertEqual(image.crop(upper).tobytes(), reference)
+                    elif name == "Up Arrow":
+                        self.assertEqual(hotspot, (size // 2, round(size / 12)))
+                    seen.add(image.tobytes())
+            self.assertEqual(len(seen), 28)
+
+    def test_cursor_names_and_aliases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cursors.build(root, static=True)
+            xdir, hdir = root / "cursors", root / "hyprcursors"
+            xnames = {p.name: p.resolve(strict=True).name for p in xdir.iterdir()}
+            hnames = {}
+            for path in hdir.glob("*.hlc"):
+                with ZipFile(path) as archive:
+                    meta = archive.read("meta.hl").decode().splitlines()
+                aliases = [line.split(" = ")[1] for line in meta if line.startswith("define_override")]
+                for name in [path.stem, *aliases]:
+                    self.assertNotIn(name, hnames)
+                    hnames[name] = path.stem
+            self.assertEqual(xnames, hnames)
+
+            # Independent expectations for all Wayland v2 shapes and Qt aliases.
+            roles = {
+                "left_ptr": "default left_arrow",
+                "move": "all-resize dnd-move",
+                "nesw-resize": "ne-resize sw-resize size_bdiag fd_double_arrow",
+                "nwse-resize": "nw-resize se-resize size_fdiag bd_double_arrow",
+                "ew-resize": "e-resize w-resize h_double_arrow size_hor",
+                "up_arrow": "n-resize top_side center_ptr",
+                "ns-resize": "s-resize v_double_arrow size_ver",
+                "col-resize": "split_h",
+                "row-resize": "split_v",
+                "progress": "half-busy left_ptr_watch",
+                "wait": "watch",
+                "alias": "dnd-link link",
+                "copy": "dnd-copy",
+                "no-drop": "dnd-none",
+                "grab": "openhand 9d800788f1b08800ae810202380a0822",
+                "grabbing": "closedhand",
+                "pointer": "pointing_hand",
+            }
+            others = ("context-menu help cell crosshair text vertical-text "
+                      "not-allowed all-scroll zoom-in zoom-out dnd-ask").split()
+            self.assertEqual(set(xnames.values()), set(roles) | set(others) | {"blank"})
+            for primary in set(roles) | set(others):
+                for name in [primary, *roles.get(primary, "").split()]:
+                    self.assertEqual(xnames[name], primary)
+                    self.assertEqual(xnames[name.replace("-", "_")], primary)
+
+    def test_blank_cursor_is_transparent(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cursors.build(root, static=True)
+            binary = (root / "cursors/blank").read_bytes()
+            with ZipFile(root / "hyprcursors/blank.hlc") as archive:
+                for i, size in enumerate(cursors.SIZES):
+                    offset, = unpack_from("<I", binary, 24 + 12 * i)
+                    self.assertEqual(unpack_from("<5I", binary, offset + 16), (size, size, 0, 0, 0))
+                    self.assertEqual(binary[offset + 36:offset + 36 + size * size * 4], bytes(size * size * 4))
+                    png = Image.open(io.BytesIO(archive.read(f"{i:03d}.png")))
+                    self.assertEqual(png.size, (size, size))
+                    self.assertIsNone(png.getchannel("A").getbbox())
+
+    def test_zoom_cursors_are_distinct_from_crosshair(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cursors.build(root, static=True)
+            xdir, hdir = root / "cursors", root / "hyprcursors"
+            names = ("crosshair", "zoom-in", "zoom-out")
+            self.assertEqual(len({(xdir / name).read_bytes() for name in names}), 3)
+            for name in names:
+                with ZipFile(hdir / (name + ".hlc")) as archive:
+                    meta = archive.read("meta.hl").decode().splitlines()
+                    if name == "crosshair":
+                        self.assertFalse(any(row.startswith("define_override = zoom") for row in meta))
+                        continue
+                    alias = name.replace("-", "_")
+                    self.assertEqual((xdir / alias).resolve(), xdir / name)
+                    self.assertIn("define_override = " + alias, meta)
+                    binary = (xdir / name).read_bytes()
+                    for i, size in enumerate(cursors.SIZES):
+                        image = Image.open(io.BytesIO(archive.read(f"{i:03d}.png")))
+                        center = size * 3 // 8
+                        chunk, = unpack_from("<I", binary, 24 + 12 * i)
+                        self.assertEqual(unpack_from("<2I", binary, chunk + 24), (center, center))
+                        offset = size // 12
+                        # Both lenses have the horizontal bar. Only Zoom In has a vertical bar.
+                        self.assertGreater(image.getpixel((center + offset, center))[0], 180)
+                        self.assertEqual(image.getpixel((center, center - offset))[0] > 180,
+                                         name == "zoom-in")
+
+    def test_match_pixels_hotspots_and_delays(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cursors.build(root, static=False)
+            for shape, data in cursors.artwork().items():
+                primary = cursors.SHAPES[shape].split()[0]
+                binary = (root / "cursors" / primary).read_bytes()
+                count = 54 if shape == "Hourglass" else 1
+                self.assertEqual(unpack_from("<4s8xI", binary), (b"Xcur", 3 * count))
+                with ZipFile(root / "hyprcursors" / (primary + ".hlc")) as archive:
+                    entries = archive.read("meta.hl").decode().splitlines()
+                    meta = dict(row.split(" = ", 1) for row in entries)
+                    sizes = [row.split(" = ")[1] for row in entries if row.startswith("define_size")]
+                    for i, size in enumerate(cursors.SIZES):
+                        hot = data["hot"][str(size)]
+                        self.assertEqual([round(float(meta["hotspot_" + a]) * size)
+                                          for a in ("x", "y")], hot)
+                        for frame in range(count):
+                            index = i * count + frame
+                            delay = (20 if frame % 27 else 2080) if count > 1 else 0
+                            name = f"{index:03d}.png"
+                            self.assertEqual(sizes[index], f"{size},{name}" + (f",{delay}" if delay else ""))
+                            offset, = unpack_from("<I", binary, 24 + 12 * index)
+                            header = unpack_from("<5I", binary, offset + 16)
+                            self.assertEqual(header, (size, size, *hot, delay))
+                            png = Image.open(io.BytesIO(archive.read(name)))
+                            pixels = png.convert("RGBa").tobytes("raw", "BGRa")
+                            self.assertEqual(binary[offset + 36:offset + 36 + len(pixels)], pixels)
+
+
+if __name__ == "__main__":
+    unittest.main()

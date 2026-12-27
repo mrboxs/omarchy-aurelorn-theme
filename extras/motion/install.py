@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Install or remove Aurelorn Cinematic Motion for this Omarchy user."""
+import argparse
+import filecmp
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+import foot
+
+SOURCE = Path(__file__).resolve().parent
+HOME = Path.home()
+HYPR = HOME / ".config/hypr"
+LOOK = HYPR / "looknfeel.lua"
+DEST = foot.PROFILE.parent
+IDENTITY = DEST.parent / "identity"
+BACKUPS = HOME / ".local/state/omarchy/backups"
+MARKER = ".aurelorn-generated"
+ASSETS = ("motion.lua", "foot.py")
+BLOCK = """
+-- aurelorn-motion begin
+do
+  local path = os.getenv("HOME") .. "/.config/omarchy/aurelorn/motion/motion.lua"
+  local file = io.open(path, "r")
+  if file then
+    file:close()
+    dofile(path)
+  end
+end
+-- aurelorn-motion end
+""".encode()
+
+
+def updated(before, remove):
+    clean = before.replace(BLOCK, b"")
+    if b"-- aurelorn-motion " in clean:
+        sys.exit(f"Preserving a locally edited motion block in {LOOK}")
+    if remove:
+        return clean
+    return before if before.count(BLOCK) == 1 else clean + BLOCK
+
+
+def digest(directory):
+    result = hashlib.sha256()
+    for name in ASSETS:
+        result.update((directory / name).read_bytes())
+    return result.hexdigest()
+
+
+def check_paths():
+    if DEST.is_symlink() or (DEST.exists() and (
+        not DEST.is_dir() or {p.name for p in DEST.iterdir()} != {*ASSETS, MARKER}
+        or any(p.is_symlink() or not p.is_file() for p in DEST.iterdir())
+        or (DEST / MARKER).read_text() != digest(DEST)
+    )):
+        sys.exit(f"Preserving unmanaged or modified files in {DEST}")
+    if not LOOK.is_file() or not (HYPR / "hyprland.lua").is_file():
+        sys.exit("Expected an Omarchy Lua configuration in ~/.config/hypr")
+
+
+def hypr_check(reload=False):
+    if not os.getenv("HYPRLAND_INSTANCE_SIGNATURE"):
+        return
+    if reload:
+        subprocess.run(["hyprctl", "reload"], check=True)
+        time.sleep(0.25)
+    errors = subprocess.check_output(["hyprctl", "configerrors"], text=True).strip()
+    if errors:
+        raise RuntimeError(errors)
+
+
+def preflight(look):
+    # Substitute the proposed looknfeel at the normal point in the load order.
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp)
+        shutil.copy2(SOURCE / "motion.lua", path)
+        (path / "looknfeel.lua").write_bytes(look.replace(
+            b'os.getenv("HOME") .. "/.config/omarchy/aurelorn/motion/motion.lua"',
+            b'os.getenv("AURELORN_CHECK") .. "/motion.lua"'))
+        entry = path / "hyprland.lua"
+        entry.write_text("""
+package.preload["hypr.looknfeel"] = function()
+  dofile(os.getenv("AURELORN_CHECK") .. "/looknfeel.lua")
+end
+dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
+""")
+        result = subprocess.run(["Hyprland", "--verify-config", "-c", entry],
+                                env=dict(os.environ, AURELORN_CHECK=tmp),
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if result.returncode or "config ok" not in result.stdout:
+            raise RuntimeError(result.stdout)
+
+
+def write_look(data):
+    target = LOOK.resolve(strict=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        new = Path(tmp) / target.name
+        new.write_bytes(data)
+        shutil.copymode(target, new)
+        new.replace(target)
+
+
+def install(remove=False):
+    check_paths()
+    before = LOOK.read_bytes()
+    after = updated(before, remove)
+    if remove and not DEST.exists() and before == after:
+        return
+    hypr_check()
+    preflight(after)
+    assets = SOURCE.parent / "identity/screensaver"
+    saver = not remove and IDENTITY.is_dir() and any(
+        not (IDENTITY / "screensaver" / p.name).is_file()
+        or not filecmp.cmp(p, IDENTITY / "screensaver" / p.name, shallow=False)
+        for p in assets.iterdir())
+    if not remove and not IDENTITY.is_dir():
+        print("Desktop Identity is absent. Install it to enable the fireflies.")
+
+    changed = remove or saver or not DEST.exists() or digest(SOURCE) != digest(DEST) or before != after
+    if not changed:
+        foot.sync()
+        return
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    backup = Path(tempfile.mkdtemp(dir=BACKUPS, prefix="aurelorn-motion."))
+    print(f"Backup: {backup}", flush=True)
+    shutil.copy2(LOOK, backup)
+    if DEST.exists():
+        shutil.copytree(DEST, backup / "motion")
+    if foot.INI.is_file():
+        shutil.copy2(foot.INI, backup)
+    if saver:
+        shutil.copytree(IDENTITY, backup / "identity", symlinks=True)
+
+    DEST.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=DEST.parent) as tmp:
+        new, old = Path(tmp) / "new", Path(tmp) / "previous"
+        if not remove:
+            new.mkdir()
+            for name in ASSETS:
+                shutil.copy2(SOURCE / name, new)
+            (new / MARKER).write_text(digest(new))
+        if DEST.exists():
+            DEST.rename(old)
+        try:
+            if not remove:
+                new.rename(DEST)
+            if before != after:
+                write_look(after)
+            hypr_check(reload=True)
+            foot.sync(remove=remove)
+            if saver:
+                # Identity validates its own manifest and publishes atomically.
+                subprocess.run([sys.executable, "-B", SOURCE.parent / "identity/install.py",
+                                "--screensaver-only"], check=True)
+        except BaseException:
+            if DEST.exists():
+                DEST.rename(new)
+            if old.exists():
+                old.rename(DEST)
+            if LOOK.read_bytes() == after and before != after:
+                write_look(before)
+            hypr_check(reload=True)
+            foot.sync(remove=not DEST.exists())
+            raise
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--remove", action="store_true", help="Remove only Cinematic Motion")
+    args = parser.parse_args()
+    install(args.remove)
+    print("Cinematic Motion removed." if args.remove else "Cinematic Motion installed.")
