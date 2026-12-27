@@ -9,8 +9,8 @@
 | Open and close Foot | The window grows from 96% to full size over 240 ms. Text fades in over 140 ms. On close, the window shrinks to 97% and fades out over 160 ms. |
 | Tile two windows and switch focus | Windows move into place over 180 ms. Borders shift between teal and gold over 120 ms. |
 | Switch workspaces I → II → I | Windows slide 6% over 220 ms. The bar and wallpaper stay still. The special workspace console still enters from above and exits below. |
-| Open Neovim or Herdr in a new Foot window | The Deep Forest background is 90% opaque. Text, selections and the cursor stay sharp. Toggle fullscreen to see the background turn fully opaque, then switch back. |
-| Move focus away from Folio or OmaWrite | The whole window drops from 95% to 93% opacity. Fullscreen windows are 100% opaque. |
+| Open Neovim or Herdr in a new Foot window | With the blur settings below, the Deep Forest background is 80% opaque. Text, selections and the cursor stay sharp. Toggle fullscreen to see the background turn fully opaque, then switch back. |
+| Move focus away from Folio or OmaWrite | The whole window is 85% opaque when focused and 90% when unfocused. Fullscreen windows are 100% opaque. |
 | Run `~/.local/bin/omarchy-launch-screensaver force` | At 1366 × 768, seven fireflies drift on each side of the High Gate in a 12-second loop. Press a key, click, scroll or move the mouse to exit. |
 
 ## Install and remove
@@ -56,6 +56,6 @@ foot -C
 
 Rendering tests ran in a separate Hyprland session on headless Sway at 1366 × 768 and scale 1. Each wallpaper was center-cropped to fill the display behind an empty Foot window with its cursor hidden. The tests compared Aurelorn’s text colors against every background pixel in the inner 1340 × 742 area of the compositor capture.
 
-Of the nine wallpapers, *The Dusk Gate* had the lowest contrast ratios. Comments measured 4.92∶1, red text 5.07∶1 and ivory text 11.54∶1. Against a white backdrop, comments measured 4.58∶1 at 90% opacity with blur and 4.76∶1 at 94% opacity without blur. These results apply to the reference setup. Frame times on a physical GPU have yet to be measured.
+At 80% background opacity with blur, *Path of Roots* had the lowest contrast of the nine wallpapers. Warm Ivory measured 10.01∶1, Antique Gold 5.72∶1, comments 4.27∶1 and Burnt Copper 3.88∶1. Comments can be harder to read over bright areas. Against a white backdrop, comments measured 3.59∶1. See the [terminal contrast results](../../COMPATIBILITY.md#terminal-contrast) for the 4K measurements and the fallback without blur.
 
 See the Hyprland 0.57 documentation for [animations](https://wiki.hypr.land/0.57.0/configuring/core/animations/), [window rules](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/) and [blur settings](https://wiki.hypr.land/0.57.0/configuring/core/config-options/).

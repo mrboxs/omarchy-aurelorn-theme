@@ -38,7 +38,7 @@ if not toggle("window-opaque") and not toggle("window-glassy") then
   })
   hl.window_rule({
     match = { class = "(folio|omawrite)" },
-    opacity = "0.95 override 0.93 override 1 override",
+    opacity = "0.85 override 0.90 override 1 override",
   })
   hl.window_rule({ match = { fullscreen = true }, opacity = solid, force_rgbx = true })
 end

@@ -80,7 +80,7 @@ class Motion(unittest.TestCase):
     def test_round_trip(self):
         install.install()
         self.assertEqual(self.look.read_bytes(), self.original + install.BLOCK)
-        self.assertEqual(self.ini.read_text().count("alpha=0.90"), 1)
+        self.assertEqual(self.ini.read_text().count("alpha=0.80"), 1)
         self.assertIn("alpha-mode=matching", self.ini.read_text())
         self.assertEqual(self.run.call_count, 2)
         install.install()
@@ -91,6 +91,14 @@ class Motion(unittest.TestCase):
         install.install(remove=True)
         self.assertFalse(self.dest.exists())
         self.assertEqual(self.look.read_bytes(), self.original + b"-- new personal setting\n")
+        self.assertEqual(self.ini.read_bytes(), self.base)
+
+    def test_upgrade_previous_blurred_alpha(self):
+        before = self.base.decode().replace("background=", foot.BLOCK.format("0.90") + "background=")
+        self.ini.write_text(before)
+        install.install()
+        self.assertEqual(self.ini.read_text(), before.replace("alpha=0.90", "alpha=0.80"))
+        foot.sync(remove=True)
         self.assertEqual(self.ini.read_bytes(), self.base)
 
     def test_appearances_and_stale_reloads(self):
@@ -106,7 +114,7 @@ class Motion(unittest.TestCase):
             toggle.unlink()
             self.blur.return_value = True
             foot.sync()
-            self.assertEqual(self.ini.read_text().count("alpha=0.90"), 1)
+            self.assertEqual(self.ini.read_text().count("alpha=0.80"), 1)
         self.ini.write_bytes(self.base + b"\nalpha=0.82")
         foot.sync()
         self.assertEqual(self.ini.read_bytes(), self.base + b"\nalpha=0.82")
@@ -123,7 +131,7 @@ class Motion(unittest.TestCase):
         (self.dest / "motion.lua").write_text("local custom = true")
         with self.assertRaises(SystemExit):
             install.install()
-        self.ini.write_text(self.ini.read_text().replace("0.90", "0.89"))
+        self.ini.write_text(self.ini.read_text().replace("0.80", "0.89"))
         with self.assertRaises(ValueError):
             foot.sync(remove=True)
         self.assertIn("alpha=0.89", self.ini.read_text())

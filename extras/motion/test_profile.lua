@@ -44,7 +44,7 @@ for _, rule in ipairs(rules) do
   byMatch[rule.match.tag or rule.match.class or "fullscreen"] = rule
 end
 assert(byMatch.terminal.opacity == "1 override 1 override 1 override")
-assert(byMatch["(folio|omawrite)"].opacity == "0.95 override 0.93 override 1 override")
+assert(byMatch["(folio|omawrite)"].opacity == "0.85 override 0.90 override 1 override")
 assert(byMatch.fullscreen.match.fullscreen and byMatch.fullscreen.force_rgbx)
 
 for _, mode in ipairs({ "window-opaque", "window-glassy" }) do

@@ -43,14 +43,14 @@ The active border used Antique Gold and the inactive border used Muted Teal. The
 
 ### Terminal contrast
 
-The lowest measured contrast for Warm Ivory was **11.55:1**. The test sampled the central area of an empty Foot window over every wallpaper at 1366 × 768 and 3840 × 2160. Each row gives the lowest ratio between the specified text color and the brightest sampled background pixel across nine scenes. The calculation uses relative luminance in sRGB and excludes antialiasing at glyph edges.
+The lowest measured contrast for Warm Ivory was **9.58:1**. The test sampled the central area of an empty Foot window over every wallpaper at 1366 × 768 and 3840 × 2160. Each row gives the lowest ratio between the specified text color and the brightest sampled background pixel across nine scenes. The calculation uses relative luminance in sRGB and excludes antialiasing at glyph edges.
 
 | Foot background | Warm Ivory | Antique Gold | Comments | Burnt Copper |
 | --- | ---: | ---: | ---: | ---: |
 | 94% opacity, blur off | 11.55:1 | 6.60:1 | 4.93:1 | 4.47:1 |
-| 90% opacity, blur on | 11.67:1 | 6.67:1 | 4.98:1 | 4.52:1 |
+| 80% opacity, blur on | 9.58:1 | 5.48:1 | 4.09:1 | 3.71:1 |
 
-Burnt Copper reached 4.47:1 over **Path of Roots** without blur. For small orange text, use `bright_orange` or choose an opaque window. The default palette is unchanged.
+At 80% opacity the lowest contrast occurred over **Path of Roots** at 4K. Small comments and Burnt Copper text can be harder to read in bright areas. For small orange text, use `bright_orange` or choose an opaque window. The default palette is unchanged.
 
 ## Integrations
 
@@ -59,7 +59,7 @@ Burnt Copper reached 4.47:1 over **Path of Roots** without blur. For small orang
 | [Desktop Identity](extras/identity/README.md) | Xcursor and Hyprcursor loaded 28 designs, 136 aliases and the blank cursor at 24, 32 and 48 px. All 1,131 frames matched across loaders, including hotspots and timing. All 182 Papercraft SVGs rendered. |
 | [Lock screen](extras/README.md#lock-screen) | The High Gate rendered at 1366 × 768. A disposable local account unlocked the nested session through Omarchy’s PAM configuration with animations on and off. The plugin’s authentication service matched the installed service byte for byte. Disabling the plugin restored the built-in lock. |
 | Apps and workspaces | The Apps search and pins ran in an offscreen shell. A Shibumi V1 fixture covered Roman I–X, decimal fallback and urgent indicators. A fresh profile can now use Omarchy’s packaged shell defaults. Rerunning setup picks up a newly added numeric Shibumi widget. |
-| [Cinematic Motion](extras/motion/README.md) | Seven animation rules loaded. Two Foot windows tiled and resized. Background opacity was 94% without blur and 90% with the tested blur settings. Disabling animations suppressed intro resolution and produced three pixel-identical screensaver captures over seven seconds. Pointer movement and Escape each dismissed the saver. |
+| [Cinematic Motion](extras/motion/README.md) | Seven animation rules loaded. Two Foot windows tiled and resized. Background opacity was 94% without blur and 80% with the tested blur settings. Hyprland reported 85% active, 90% inactive and 100% fullscreen opacity for both Folio and OmaWrite. Disabling animations suppressed intro resolution and produced three pixel-identical screensaver captures over seven seconds. Pointer movement and Escape each dismissed the saver. |
 | [Fastfetch](extras/README.md#fastfetch) and [terminal tools](extras/terminal/README.md) | Fastfetch ran at 29–120 columns, including ASCII and no-color modes. Starship, tmux, LazyGit, btop, Herdr and FZF ran in isolated terminals. FZF showed previews at 90 columns and hid them at 89. Herdr reloaded its theme in a live split session. |
 | Editors | Neovim 0.12.6 loaded Aether, Snacks and the Lua and TypeScript parsers. VS Code 1.151.1 rendered seven TypeScript token categories, including a blue function at weight 700 and italic comments. |
 | [Applications](extras/applications/README.md) | Native Zen 1.28b, Chromium 159, Obsidian 1.15.1, GTK 3/4 and Qt 6.12.1 ran with disposable profiles or widget probes. Zen Compact Mode showed one panel on hover. On a light desktop, the New Tab contrast improved from 1.27:1 to 8.36:1 and the floating address placeholder from 1.21:1 to 6.11:1. |

@@ -14,6 +14,8 @@ TOGGLES = Path(os.getenv("XDG_STATE_HOME") or HOME / ".local/state") / "omarchy/
 LOCK = Path(os.getenv("XDG_RUNTIME_DIR") or "/tmp") / "omarchy-theme-set.lock"
 PROFILE = HOME / ".config/omarchy/aurelorn/motion/motion.lua"
 INI = CURRENT / "theme/foot.ini"
+BLURRED_ALPHA = "0.80"
+FALLBACK_ALPHA = "0.94"
 BLOCK = "# aurelorn-motion begin\nalpha={}\nalpha-mode=matching\n# aurelorn-motion end\n"
 
 
@@ -31,8 +33,8 @@ def dark_blur():
 
 
 def render(text, enabled):
-    # Only remove a block that we could have written. Never replace a user alpha.
-    for alpha in ("0.90", "0.94"):
+    # Recognize the previous 0.90 block on upgrade. Preserve user alpha settings.
+    for alpha in (BLURRED_ALPHA, FALLBACK_ALPHA, "0.90"):
         text = text.replace(BLOCK.format(alpha), "")
     if "# aurelorn-motion " in text:
         raise ValueError("Preserving a locally edited Aurelorn block in foot.ini")
@@ -44,7 +46,7 @@ def render(text, enabled):
     # White behind a terminal needs a denser background without darkening.
     blur = re.search(r"(?m)^[ \t]*blur\s*=\s*yes\s*$", text) and dark_blur()
     i = header.end()
-    return text[:i] + BLOCK.format("0.90" if blur else "0.94") + text[i:]
+    return text[:i] + BLOCK.format(BLURRED_ALPHA if blur else FALLBACK_ALPHA) + text[i:]
 
 
 def sync(remove=False):
