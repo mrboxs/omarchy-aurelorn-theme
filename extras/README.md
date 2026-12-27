@@ -12,7 +12,9 @@ The [complete installation](../README.md#install) already runs these integration
 
 ## Fastfetch
 
-Install Fastfetch and Python 3.11 or later. The commands below set up the [profile](fastfetch/config.jsonc), [data reader](fastfetch/render.py) and [theme hook](55-aurelorn-fastfetch).
+Fastfetch uses green icons and labels for hardware, gold for system details and time, and teal for the desktop, terminal and font. The Terminal row shows the name and version Fastfetch detects in the current session.
+
+Install Fastfetch and Python 3.11 or later. Use a Nerd Font for the icons. The commands below set up the [profile](fastfetch/config.jsonc), [data reader](fastfetch/render.py) and [theme hook](55-aurelorn-fastfetch).
 
 ```bash
 profile="$HOME/.config/omarchy/aurelorn/fastfetch"

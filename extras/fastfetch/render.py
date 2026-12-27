@@ -15,10 +15,19 @@ HERE = Path(__file__).resolve().parent
 ASSETS = HERE if (HERE / "colors.toml").is_file() else HERE.parent.parent
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 SWATCHES = ("bright_foreground", "foreground", "cyan", "magenta", "blue", "yellow", "green", "red")
+ROW_STYLES = {
+    "PC": ("", "green"), "CPU": ("", "green"), "GPU": ("", "green"),
+    "Display": ("󱄄", "green"), "Disk": ("󰋊", "green"), "Memory": ("", "green"),
+    "OS": ("", "yellow"), "Branch": ("", "yellow"), "Channel": ("", "yellow"),
+    "Host": ("󰟀", "yellow"), "Kernel": ("", "yellow"), "Packages": ("󰏖", "yellow"),
+    "WM": ("", "cyan"), "DE": ("", "cyan"), "WM theme": ("󰉼", "cyan"),
+    "Theme": ("󰸌", "cyan"), "Terminal": ("", "cyan"), "Font": ("", "cyan"),
+    "OS Age": ("󱦟", "yellow"), "Uptime": ("󱫐", "yellow"), "Update": ("󰚰", "yellow"),
+}
 
 
-def output(*argv, data=None):
-    return subprocess.run(argv, input=data, text=True, stdout=subprocess.PIPE,
+def output(*argv, data=None, env=None):
+    return subprocess.run(argv, input=data, env=env, text=True, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, timeout=8).stdout.strip()
 
 
@@ -91,15 +100,17 @@ def chapters():
         command("OS", "omarchy-version | sed 's/^/Omarchy /'"),
         command("Branch", "omarchy-version-branch"), command("Channel", "omarchy-version-channel"),
         dict(type="title", key="Host", format="{host-name}"), dict(type="kernel", key="Kernel"),
-        dict(type="wm", key="WM"), dict(type="de", key="DE"),
-        dict(type="packages", key="Packages"), dict(type="wmtheme", key="WM theme"),
-        command("Theme", "omarchy-theme-current"), dict(type="terminalfont", key="Font"),
+        dict(type="packages", key="Packages"),
+        dict(type="wm", key="WM"), dict(type="de", key="DE"), dict(type="wmtheme", key="WM theme"),
+        command("Theme", "omarchy-theme-current"),
+        dict(type="terminal", key="Terminal"), dict(type="terminalfont", key="Font"),
         *time_modules(),
     ]
     # An explicit data-only config prevents the outer command module recursing.
     config = {"display": {"separator": "\t"}, "modules": modules}
+    # Skip this Python process so terminal discovery sees past the outer Fastfetch.
     raw = output("fastfetch", "--config", "-", "--logo", "none", "--pipe", "true",
-                 data=json.dumps(config))
+                 data=json.dumps(config), env={**os.environ, "FFTS_IGNORE_PARENT": "1"})
     hardware, software, times = [], [], []
     for row in ANSI.sub("", raw).splitlines():
         key, _, value = row.partition("\t")
@@ -144,8 +155,12 @@ def render(data, columns, height, color=True, ascii_only=False):
     palette = tomllib.loads((ASSETS / "colors.toml").read_text())
     art = (ASSETS / "about.txt").read_text().splitlines()
     wide = columns >= 110
-    width = 54 if columns >= 54 else max(1, columns - 1)
-    stroke, gem, stem, dot, sample = ("-", "<>", "|", ":", "*") if ascii_only else ("─", "◇", "│", "·", "●")
+    width = 55 if columns >= 55 else max(1, columns - 1)
+    stroke, gem, dot, sample = ("-", "<>", ":", "*") if ascii_only else ("─", "◇", "·", "●")
+    # Nerd Font glyphs can extend into the next cell. Leave a gap before the label.
+    key_width = 8 if ascii_only else 11
+    stacked = width < 27
+    indent = min(2, width - 1) if stacked else key_width + 3
 
     def paint(text, role):
         if not color:
@@ -173,14 +188,14 @@ def render(data, columns, height, color=True, ascii_only=False):
             heading = f"{numeral}  TIME" if numeral == "III" else title
         lines.append(rule(heading))
         for label, value in rows:
-            key = paint(stem, "hyprland_inactive_border") + paint(f" {label:<8}", "light_foreground")
-            key += paint(f" {dot} " if label else "   ", "accent")
-            indent = 13
-            if width < 27:
-                if label:
-                    lines.append(paint(label[:width], "light_foreground"))
-                indent = min(2, width - 1)
-                key = " " * indent
+            module = "GPU" if label.startswith("GPU") else label
+            icon, role = ROW_STYLES.get(module, ("", "light_foreground"))
+            caption = f"{icon}  {label}" if icon and not ascii_only else label
+            key = " " * indent
+            if label and stacked:
+                lines.append(paint(caption[:width], role))
+            elif label:
+                key = paint(caption.ljust(key_width), role) + paint(f" {dot} ", "accent")
             chunks = list(wrap(value, width - indent))
             for i, chunk in enumerate(chunks):
                 prefix = key if i == 0 else " " * indent
@@ -205,7 +220,7 @@ def render(data, columns, height, color=True, ascii_only=False):
             logo = art[j] if 0 <= j < len(art) else ""
             tone = "foreground" if j == len(art) - 1 else "accent"
             content = "  " + paint(logo.ljust(44), tone) + "      " + content
-        elif columns >= 56:
+        elif columns >= width + 2:
             content = "  " + content
         result.append(content)
     return "\n".join(result)
