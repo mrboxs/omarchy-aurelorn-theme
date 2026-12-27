@@ -1,4 +1,4 @@
-/* Aurelorn · Gerbang Senja. Dark-mode snippet for Obsidian.
+/* Aurelorn · The Dusk Gate. Dark-mode snippet for Obsidian.
    Retain the vault's text font, zoom, readable-line toggle and editor behaviour. */
 @media (forced-colors: none) and (prefers-contrast: no-preference) {
   body.theme-dark {

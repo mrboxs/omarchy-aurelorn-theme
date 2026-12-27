@@ -44,10 +44,10 @@ def probe(version):
         buttons.append(button)
     rows, row = Gtk.ListBox(), Gtk.ListBoxRow()
     if version == 4:
-        row.set_child(Gtk.Label(label="Gerbang Senja"))
+        row.set_child(Gtk.Label(label="The Dusk Gate"))
         rows.append(row)
     else:
-        row.add(Gtk.Label(label="Gerbang Senja"))
+        row.add(Gtk.Label(label="The Dusk Gate"))
         rows.add(row)
     add(rows)
     rows.select_row(row)

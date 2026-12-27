@@ -19,15 +19,31 @@ Sampul sosial digunakan untuk tautan berbagi. Pratinjau pemilih tema sebaiknya m
 
 Untuk memeriksa XCursor, Hyprcursor, alias, titik klik, dan waktu putar jam pasir, jalankan `python3 -B extras/identity/test_identity.py -v` dengan Pillow terpasang. Lihat [Desktop Identity](../extras/identity/README.md) untuk pemasangan.
 
-## Intro Gerbang Senja
+## Wallpaper
 
-[Wallpaper](../backgrounds/05-gerbang-senja.webp) dan [video siap putar](../backgrounds/intros/05-gerbang-senja.mp4) memakai nama dasar yang sama. Omarchy mencari video di subdirektori `intros/`. Aktifkan animasi dan intro wallpaper untuk melihatnya.
+Sembilan wallpaper WebP berukuran 3840 × 2160. Awalan angka menentukan urutannya. **The Dusk Gate** tampil pertama di pratinjau dan saat tema dibuka tanpa wallpaper pribadi atau pilihan tersimpan.
+
+| Urutan | Judul |
+| --- | --- |
+| 00 | [The Dusk Gate](../backgrounds/00-the-dusk-gate.webp) |
+| 01 | [Twin Pines](../backgrounds/01-twin-pines.webp) |
+| 02 | [Path of Roots](../backgrounds/02-path-of-roots.webp) |
+| 03 | [The Mooring Ring](../backgrounds/03-the-mooring-ring.webp) |
+| 04 | [The Broken Crossing](../backgrounds/04-the-broken-crossing.webp) |
+| 05 | [Gold Leaf](../backgrounds/05-gold-leaf.webp) |
+| 06 | [The Open Hall](../backgrounds/06-the-open-hall.webp) |
+| 07 | [The Silent Isle](../backgrounds/07-the-silent-isle.webp) |
+| 08 | [The Last Reflection](../backgrounds/08-the-last-reflection.webp) |
+
+## Intro The Dusk Gate
+
+Omarchy memasangkan gambar pertama dengan [video intro](../backgrounds/intros/00-the-dusk-gate.mp4) berdasarkan nama berkas sebelum ekstensi. Saat animasi atau intro wallpaper dimatikan, gambar diam tetap tampil.
 
 [Skrip render](intro/render) dan [sumber C++](intro/fog.cpp) hanya diperlukan saat membuat ulang video. Siapkan kompiler C++17, FFmpeg dengan libx264, dan ffprobe. Perintah ini menulis hasil 4 detik, 3840 × 2160, 24 fps ke direktori sementara.
 
 ```sh
 output=$(mktemp -d)
-assets/intro/render "$output/05-gerbang-senja.mp4"
+assets/intro/render "$output/00-the-dusk-gate.mp4"
 ```
 
 [Integrasi opsional](../extras/README.md)

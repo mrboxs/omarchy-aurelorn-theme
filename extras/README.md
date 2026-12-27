@@ -8,7 +8,7 @@ Pilih bagian yang ingin dipakai setelah tema dasar terpasang dengan nama `aurelo
 | [Terminal & Developer Experience](terminal/README.md) | Starship, Neovim, LazyGit, btop, tmux, FZF dan Herdr |
 | [Cinematic Motion](motion/README.md) | Gerak jendela, transparansi, blur dan kunang-kunang di screensaver |
 | [Application Ecosystem](applications/README.md) | Spotify, Discord, Zen, Chromium, Obsidian, GTK dan Qt |
-| [Aset](../assets/README.md) | Logo, kursor dan pembuatan ulang intro Gerbang Senja |
+| [Aset](../assets/README.md) | Logo, kursor, wallpaper dan pembuatan ulang intro The Dusk Gate |
 
 ## Fastfetch
 
@@ -64,5 +64,5 @@ Untuk mencoba varian ini, ganti `vscode-theme.json` hanya di salinan tema lokal 
 
 ```sh
 icons="$HOME/.local/state/omarchy/current/theme/notifications"
-omarchy notification send -u normal --image "$icons/success.svg" "Unduhan selesai" "Gerbang Senja tersimpan di Unduhan."
+omarchy notification send -u normal --image "$icons/success.svg" "Unduhan selesai" "The Dusk Gate tersimpan di Unduhan."
 ```

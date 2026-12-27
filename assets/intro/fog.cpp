@@ -1,4 +1,4 @@
-// Render the 3840 x 2160 Gerbang Senja plate with two depths of advected mist.
+// Render The Dusk Gate at 3840 x 2160 with two depths of advected mist.
 // Read one RGB24 image from stdin, write the 96 frames as raw RGB24 to stdout.
 #include <algorithm>
 #include <array>
