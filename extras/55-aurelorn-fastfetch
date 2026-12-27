@@ -9,7 +9,7 @@ saved="$dir/.pre-aurelorn.jsonc"
 [[ -n ${1:-} && -f $state/current/theme.name ]] || exit 0
 exec 7>"$state/.aurelorn-fastfetch.lock"
 flock 7
-[[ $1 == "$(<"$state/current/theme.name")" ]] || exit 0
+[[ $1 == --remove || $1 == "$(<"$state/current/theme.name")" ]] || exit 0
 
 if [[ $1 == aurelorn ]]; then
   [[ -r $target && -r ${target%/*}/render.py ]] || exit 1

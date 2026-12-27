@@ -161,12 +161,15 @@ def remove():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check for conflicts without installing")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--remove", action="store_true", help="Restore the previous desktop integrations")
     group.add_argument("--static", action="store_true", help="Use an upright, non-animated hourglass")
     group.add_argument("--screensaver-only", action="store_true", help="Refresh the installed saver in place")
     args = parser.parse_args()
     check_paths(args.screensaver_only)
+    if args.check:
+        sys.exit(0)
     if args.screensaver_only:
         refresh_screensaver()
     elif args.remove:

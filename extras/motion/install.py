@@ -20,7 +20,7 @@ HYPR = HOME / ".config/hypr"
 LOOK = HYPR / "looknfeel.lua"
 DEST = foot.PROFILE.parent
 IDENTITY = DEST.parent / "identity"
-BACKUPS = HOME / ".local/state/omarchy/backups"
+BACKUPS = Path(os.environ.get("AURELORN_BACKUP_DIR") or HOME / ".local/state/omarchy/backups")
 MARKER = ".aurelorn-generated"
 ASSETS = ("motion.lua", "foot.py")
 BLOCK = """
@@ -140,7 +140,8 @@ def install(remove=False):
         return
     BACKUPS.mkdir(parents=True, exist_ok=True)
     backup = Path(tempfile.mkdtemp(dir=BACKUPS, prefix="aurelorn-motion."))
-    print(f"Backup: {backup}", flush=True)
+    if not os.getenv("AURELORN_BACKUP_DIR"):
+        print(f"Backup: {backup}", flush=True)
     shutil.copy2(LOOK, backup)
     if DEST.exists():
         shutil.copytree(DEST, backup / "motion")
@@ -184,7 +185,12 @@ def install(remove=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check paths and the motion block without writing")
     parser.add_argument("--remove", action="store_true", help="Remove only Cinematic Motion")
     args = parser.parse_args()
+    if args.check:
+        check_paths()
+        updated(LOOK.read_bytes(), args.remove)
+        sys.exit(0)
     install(args.remove)
     print("Cinematic Motion removed." if args.remove else "Cinematic Motion installed.")

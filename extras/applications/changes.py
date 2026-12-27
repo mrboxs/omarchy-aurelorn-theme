@@ -1,4 +1,5 @@
 """Reversible per-file overlays. The journal stores only our inserted text."""
+from contextlib import suppress
 import json
 import os
 from pathlib import Path
@@ -75,6 +76,8 @@ class Changes:
             raise ValueError(f"Preserving unmanaged file: {path}")
         if contents is not None:
             self.next[str(path)] = {"asset": contents}
+            if prev.get("created_parent") or not path.parent.exists():
+                self.next[str(path)]["created_parent"] = True
         self.plan(path, original, contents)
 
     def remaining(self):
@@ -105,3 +108,9 @@ class Changes:
             if refresh:
                 refresh()
             raise
+        # Zen chrome/ and Obsidian snippets/ may have first appeared with the
+        # overlay. Leave existing directories and new user files in place.
+        for path, record in self.remaining():
+            if record.get("created_parent"):
+                with suppress(OSError):  # rmdir refuses symlinks and nonempty directories.
+                    path.parent.rmdir()

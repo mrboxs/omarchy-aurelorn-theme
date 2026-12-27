@@ -145,8 +145,13 @@ def install(remove):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check paths and startup blocks without writing")
     parser.add_argument("--remove", action="store_true")
     args = parser.parse_args()
+    if args.check:
+        check_paths()
+        startup(args.remove)
+        raise SystemExit(0)
     with lock():
         install(args.remove)
     print("Aurelorn terminal extras removed." if args.remove else "Aurelorn terminal extras installed.")

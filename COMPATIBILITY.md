@@ -1,10 +1,20 @@
 # Aurelorn compatibility
 
-[Installation](README.md#install) · [Optional integrations](README.md#setup-guides) · [Switch back](README.md#switch-back)
+[Installation](README.md#install) · [Integrations](README.md#setup-guides) · [Uninstall](README.md#uninstall)
 
-Tested on 28 December 2026 with Omarchy 4.6.3-1, Hyprland 0.57.2 and the Lua configuration. The base theme came from the public GitHub checkout at `30bd22a`. The optional integrations included the local fixes for Desktop Identity and Zen described below.
+Tested on 28 December 2026 with Omarchy 4.6.3-1, Hyprland 0.57.2 and the Lua configuration. The complete installer used a local Git clone. The earlier base theme test used the public GitHub checkout at `30bd22a`.
 
 ## Installation and updates
+
+### Complete installation
+
+Starting with Gruvbox in an isolated Omarchy desktop, we ran [install](install) twice from a clean clone in the themes directory. Aurelorn selected **The Dusk Gate**, installed the hooks and enabled its lock plugin. The checkout stayed clean, the Zsh profile had a single startup block and the lock service reported `passwordPam`.
+
+[Uninstall](uninstall) restored Gruvbox and the native lock plugin. The shell settings matched the original JSON. The Zsh, tmux, Fastfetch, GTK 3 and Hyprland files matched their original bytes. No Aurelorn files, broken configuration links or Hyprland errors remained in the test profile. A second run from a separate source directory kept that checkout intact.
+
+Run `python3 -B extras/test_setup.py -v` on Omarchy to exercise the component installers in temporary home directories. The tests replace desktop IPC commands so they can also simulate a locked session, modified files and a failed lock activation.
+
+### Omarchy's built-in theme commands
 
 A fresh HTTPS install selected `aurelorn`, displayed **The Dusk Gate** first and registered the preview in Omarchy’s theme picker. The Git pack was 55.71 MiB. The checkout contained all nine 3840 × 2160 wallpapers and the intro, with no dependency on a separate design directory.
 
@@ -14,7 +24,7 @@ A fresh HTTPS install selected `aurelorn`, displayed **The Dusk Gate** first and
 | Update a previous checkout | `omarchy theme update` pulled the next revision. An unrelated palette edit and an untracked file survived. `omarchy theme refresh` applied the edited palette. |
 | Update with a conflicting file | Git stopped before overwriting the local file. Move or commit the conflicting work before retrying. |
 
-`omarchy theme update` visits each installed theme with a Git directory. It skips symlinks and linked worktrees. Check the output for each theme. An update to the checkout does not reinstall the optional integrations.
+`omarchy theme update` visits each installed theme with a Git directory. It skips symlinks and linked worktrees. Check the output for each theme. After updating Aurelorn, [rerun setup](README.md#update) to refresh the integrations.
 
 ## Desktop and displays
 
@@ -42,7 +52,7 @@ The lowest measured contrast for Warm Ivory was **11.55:1**. The test sampled th
 
 Burnt Copper reached 4.47:1 over **Path of Roots** without blur. For small orange text, use `bright_orange` or choose an opaque window. The default palette is unchanged.
 
-## Optional integrations
+## Integrations
 
 | Area | What was exercised |
 | --- | --- |
@@ -78,9 +88,9 @@ Sampling included Hyprland, Quickshell, Foot and OWE processes when present, inc
 
 The test profile started on Tokyo Night, switched to Aurelorn, installed the extras, switched back to Tokyo Night and returned to Aurelorn. After restarting the isolated session and running the post-boot hooks, it switched back to Tokyo Night for removal. The six original files for Bash, tmux, Fastfetch, GTK 3, GTK 4 and Hyprland matched their original bytes. Shell settings matched the original JSON. No active Aurelorn hooks, broken configuration links or Aurelorn animation rules remained.
 
-1. Switch to another theme while the hooks are still installed. Allow the intro and background work to finish. Check the theme name with `omarchy theme current`.
-2. Follow the [removal instructions for the integrations you installed](README.md#setup-guides). Disable the optional lock plugin while unlocked and check `omarchy-shell lock status` for `passwordPam`.
-3. Keep the backup directories until you have checked your settings. Disabling the lock plugin and removing the Fastfetch hook leave their inactive files in `~/.config/omarchy/plugins/aurelorn.lock/` and `~/.config/omarchy/aurelorn/fastfetch/`. The base theme stays installed.
+Use the [complete uninstall](README.md#uninstall) while the session is unlocked. Keep `~/.local/state/omarchy/aurelorn-install.json` and the integration journals until cleanup finishes. The uninstaller uses the saved theme name and checks ownership of the files it removes. If Omarchy has already deleted the installed directory, run `./uninstall` from another copy of the same revision with the installation record still in place.
 
-The nested compositor’s configuration checker occasionally exited on SIGSEGV before reporting a result. The motion installer retries this specific interruption once. A failed check stops installation or removal before any profile files change. The browser policy writer was redirected to the test profile. The host’s system policy and boot files were left untouched.
+If setup stops on a conflict, save your changes outside the managed file or block, restore its original contents and retry. A failed operation keeps recovery files in the directory printed by the installer. Successful operations discard their temporary backups. Older manual backups, preserved local work, personal wallpapers and application data stay in place. Zen may retain a stylesheet preference in its own profile. See [application requirements](extras/applications/README.md#application-requirements-and-limitations).
+
+The nested compositor’s configuration checker occasionally exited on SIGSEGV before reporting a result. The motion installer retries this specific interruption once. A failed check stops the motion step before it writes the proposed configuration. The browser policy writer was redirected to the test profile. The host’s system policy and boot files were left untouched.
 

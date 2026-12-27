@@ -7,8 +7,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from activate import DATA, OMARCHY, STATE, lock, sync
-from changes import read
+from activate import DATA, OMARCHY, SAVED, STATE, lock, restore, sync
+from changes import Changes, read
 
 SOURCE = Path(__file__).resolve().parent
 SLUG = "aurelorn"
@@ -45,9 +45,13 @@ def install(remove=False):
     if not remove and not (THEME / "colors.toml").is_file():
         raise SystemExit("Install the base theme as aurelorn first.")
     if remove and not DATA.exists():
+        if SAVED.exists():
+            sync(remove=True)
+        for link in LINKS:
+            link.unlink(missing_ok=True)
         return
     DATA.parent.mkdir(exist_ok=True, parents=True)
-    backups = STATE / "backups"
+    backups = Path(os.environ.get("AURELORN_BACKUP_DIR") or STATE / "backups")
     backups.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=DATA.parent) as tmp:
         new, old = Path(tmp) / "new", Path(tmp) / "old"
@@ -83,10 +87,10 @@ def install(remove=False):
                 old.rename(DATA)
             raise
         finally:
-            if any(backup.iterdir()):
-                print(f"Backup: {backup}")
-            else:
+            if not any(backup.iterdir()):
                 backup.rmdir()
+            elif not os.getenv("AURELORN_BACKUP_DIR"):
+                print(f"Backup: {backup}")
         if remove:
             for link in LINKS:
                 link.unlink(missing_ok=True)
@@ -94,8 +98,16 @@ def install(remove=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check for conflicts without installing")
     parser.add_argument("--remove", action="store_true", help="Remove Aurelorn application overlays")
     opts = parser.parse_args()
+    if opts.check:
+        check()
+        if SAVED.exists():
+            # Plan restoration first so an edited block stops the entire setup
+            # before switching themes or removing any other integration.
+            restore(Changes(SAVED), "aurelorn")
+        raise SystemExit(0)
     with lock():
         install(opts.remove)
     print("Application Ecosystem removed." if opts.remove else "Application Ecosystem installed.")

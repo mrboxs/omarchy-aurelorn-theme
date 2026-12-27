@@ -1,6 +1,6 @@
 # Aurelorn integrations
 
-[Install the base theme](../README.md#install) as `aurelorn`, then choose the integrations you want. All are optional. Run the commands from the root of the full repository in an Omarchy session. These instructions cover Omarchy 4.6.3-1.
+The [complete installation](../README.md#install) already runs these integrations. Use the [complete uninstall](../README.md#uninstall) to restore your settings and remove the theme. The component instructions below are for maintenance on Omarchy 4.6.3-1. Run them from the repository root in an unlocked session.
 
 | Guide | What you can set up and restore |
 | --- | --- |

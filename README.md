@@ -15,19 +15,65 @@ Aurelorn is a dark theme for [Omarchy](https://omarchy.org/). Pine-green panels 
 
 ## Install
 
-**Back up any local edits and check your HTTPS access first.** Omarchy removes `~/.config/omarchy/themes/aurelorn/` before cloning, then activates the theme.
+Choose **one** installation method. If you already have the base theme, you can [add the full integrations](#2-full-install) without downloading it again.
+
+### 1. Omarchy install
+
+Use Omarchy’s built-in command for the base theme, including the palette, desktop styling and nine wallpapers. Back up any local edits first. Omarchy replaces the existing Aurelorn directory.
 
 ```sh
 omarchy theme install https://github.com/mrboxs/omarchy-aurelorn-theme.git
 ```
 
+### 2. Full install
+
+For a fresh installation, run this in an unlocked Omarchy session. It installs the base theme plus all compatible integrations, including the lock screen, Fastfetch, cursors, motion, terminal tools and application styles.
+
+```sh
+git clone https://github.com/mrboxs/omarchy-aurelorn-theme.git ~/.config/omarchy/themes/aurelorn && ~/.config/omarchy/themes/aurelorn/install
+```
+
+**Already used the Omarchy command above?** Run only `~/.config/omarchy/themes/aurelorn/install`. If you have a separate source checkout, run `./install` at its root.
+
+The [installer](install) targets Omarchy 4.6.3-1 with Hyprland Lua, the running Omarchy Shell, Python 3.11+, Pillow (`python-pillow`), Git, jq, GSettings and Foot. It uses existing applications and profiles. It does not install third-party apps, client mods or Shibumi. Reopen your terminal and applications after setup. See the [integration guides](#setup-guides) for app-specific prerequisites.
+
 The first wallpaper is **The Dusk Gate**. Its [four-second mist intro](backgrounds/intros/00-the-dusk-gate.mp4) plays when animations and wallpaper intros are enabled. If you have a personal wallpaper or a saved selection, Omarchy may show that instead.
 
 ## Update
 
-Run `omarchy theme update` to pull changes for **all** installed Git themes. Once the update succeeds, run `omarchy theme refresh` to rebuild the active theme without cycling the wallpaper. If Git reports a conflict, save your edits before retrying. Reinstalling removes the entire Aurelorn checkout, including untracked files.
+**Omarchy install.** Run `omarchy theme update` to update all installed Git themes. If Aurelorn is active, run `omarchy theme refresh` to apply the changes.
 
-Rerun the installers for the [optional integrations](#setup-guides) you use. See [compatibility and recovery](COMPATIBILITY.md) for the tested versions, display setups and performance measurements.
+**Full install.** Pull the latest changes and rerun setup. This also detects newly configured applications. Reapplying an active Aurelorn theme keeps the current wallpaper.
+
+```sh
+git -C ~/.config/omarchy/themes/aurelorn pull --ff-only && ~/.config/omarchy/themes/aurelorn/install
+```
+
+If you installed from a separate source checkout, update that checkout and run `./install` there. The installed copy is separate from your source files.
+
+## Uninstall
+
+**Run only the command that matches your installation.** If you added the full integrations later, use [Full uninstall](#2-full-uninstall). Omarchy’s built-in removal command deletes the cleanup script along with the theme directory.
+
+### 1. Omarchy uninstall
+
+Use this only if you installed the base theme alone. Save any local edits before removing the theme.
+
+```sh
+omarchy theme remove aurelorn
+```
+
+### 2. Full uninstall
+
+Run this in an unlocked Omarchy session. It removes both the integrations and the base theme.
+
+```sh
+~/.config/omarchy/themes/aurelorn/uninstall
+```
+
+The [uninstaller](uninstall) restores the previous theme if Aurelorn is active. If no previous theme was recorded or it is unavailable, it uses the Omarchy default. A different active theme stays selected. It verifies the original lock service, restores personal settings and removes Aurelorn's hooks, generated files and installed checkout. It preserves a modified checkout under `~/.local/state/omarchy/backups/` and reports the location. Reopen applications and terminals to pick up the restored settings.
+
+If setup detects a conflicting file, save your edits before retrying. See [compatibility and recovery](COMPATIBILITY.md) for the tested versions, display setups and performance measurements.
 
 ## What’s included
 
@@ -57,21 +103,21 @@ Run `omarchy theme bg next` to cycle through the collection. Select any scene to
   </tr>
 </table>
 
-## Optional integrations
+## Integrations
 
-The base theme works on its own. To add an integration, open the installed repository with `cd ~/.config/omarchy/themes/aurelorn` and follow its guide. The setup and removal steps use the Omarchy 4.6.3-1 directory layout.
+The complete install runs these integrations automatically. The guides below cover configuration, troubleshooting and individual components.
 
 ### Terminal and editor
 
 ![Foot displays a gold ASCII gate and three chapters of system information beside TypeScript code in VS Code.](assets/previews/development.webp)
 
-The [optional Fastfetch profile](extras/README.md#fastfetch) shows the High Gate alongside system details at 110 columns or wider. The screenshot uses sample data. VS Code uses the bundled theme.
+The [Fastfetch profile](extras/README.md#fastfetch) shows the High Gate alongside system details at 110 columns or wider. The screenshot uses sample data. VS Code uses the bundled theme.
 
 ### Obsidian
 
 ![The Ferryman in Obsidian Reading view, with a gold heading, a green selection and a diamond divider.](assets/previews/manuscript.webp)
 
-The [optional Obsidian snippet](extras/applications/README.md) gives headings a gold serif face and keeps the selected note green. The sample vault shows links, quotations and a divider in Reading view.
+The [Obsidian snippet](extras/applications/README.md) gives headings a gold serif face and keeps the selected note green. The sample vault shows links, quotations and a divider in Reading view.
 
 ### Setup guides
 
@@ -87,7 +133,7 @@ The [optional Obsidian snippet](extras/applications/README.md) gives headings a 
 
 Run `omarchy theme list` to find your previous theme. For example, `omarchy theme set "Tokyo Night"` switches to Tokyo Night.
 
-If you installed extras, switch themes before removing their hooks so they can restore your settings. Follow the removal steps in each [setup guide](#setup-guides).
+Switching keeps the integrations installed for your next visit. To remove everything, use [Uninstall](#uninstall).
 
 ## Credits and license
 

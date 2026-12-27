@@ -9,7 +9,7 @@ config="$HOME/.config/omarchy/shell.json"
 # Hooks from successive switches can finish out of order.
 exec 7>"$state/.aurelorn-shibumi.lock"
 flock 7
-[[ $1 == "$(<"$state/current/theme.name")" ]] || exit 0
+[[ $1 == --remove || $1 == "$(<"$state/current/theme.name")" ]] || exit 0
 [[ $1 == aurelorn || -s $saved ]] || exit 0
 
 accent() {
