@@ -7,19 +7,33 @@ Omarchy reads the [palette](../colors.toml) and [wallpapers](../backgrounds/) fr
 | Use | Artwork |
 | --- | --- |
 | Lock screen plugin | [Antique Gold symbol](brand/aurelorn-symbol-gold.svg) |
-| README | [Logo for dark backgrounds](brand/aurelorn-horizontal-primary.svg) and [logo for light backgrounds](brand/aurelorn-horizontal-forest.svg) |
+| README | [Forest & Antique Gold banner](brand/aurelorn-preview.png) and [lake journal divider](brand/divider.svg) |
+| Wordmarks | [Logo for dark backgrounds](brand/aurelorn-horizontal-primary.svg) and [logo for light backgrounds](brand/aurelorn-horizontal-forest.svg) |
 | Icons | [Small symbol for 16–32 px](brand/aurelorn-symbol-small-gold.svg) and [app icon](brand/aurelorn-app.svg) |
 | Profile and social media | [1024 px avatar](brand/aurelorn-avatar-1024.png) and [1280 × 640 social preview](brand/aurelorn-preview.png) |
 
-Use the social preview for shared links. The [project README](../README.md) and the Omarchy theme picker share the [desktop screenshot](../preview.png).
+The [desktop gallery](../README.md#desktop-showcase) and the Omarchy theme picker share the [workspace screenshot](../preview.png).
+
+## Color palette
+
+The [wide palette](previews/palette.svg) and [mobile palette](previews/palette-mobile.svg) show the same 15 colors from [colors.toml](../colors.toml). Sample the flat center of each gem to avoid its shaded edges. Both SVGs use outlined lettering, so they display without installed fonts.
 
 ## Desktop previews
 
-All three screenshots were captured at 1920 × 1080 with The Dusk Gate. The [base desktop](../preview.png) shows Foot with a demo command that reads swatches from `colors.toml`. The [developer setup](previews/development.webp) uses the optional Fastfetch profile with sample data and the bundled VS Code theme. The [Obsidian view](previews/manuscript.webp) uses the optional CSS snippet and a sample vault.
+The gallery loads [832 × 468 thumbnails](previews/thumbs/). Each one links to the full-size PNG or lossless WebP. The lock screen measures 1366 × 768 and the other seven screenshots measure 1920 × 1080.
 
-The README gallery loads [480 × 270 thumbnails](previews/wallpapers/) and links to the originals below. Keep each thumbnail’s filename identical to its full-size wallpaper.
+| View | Full-size screenshots |
+| --- | --- |
+| Workspaces | [Fastfetch, btop and Neovim](../preview.png) · [VS Code, Foot and Lazygit](previews/development.webp) |
+| Applications | [Obsidian and Zen](previews/manuscript.webp) · [Spotify and Discord](previews/entertainment.webp) |
+| Shell | [Omarchy menu](previews/desktop.webp) · [Apps launcher](previews/apps.webp) |
+| High Gate | [Screensaver](previews/screensaver.webp) · [Lock screen](previews/lock.webp) |
+
+The screenshots use sample data. When updating the gallery, replace personal details and remove metadata before generating thumbnails from the public images.
 
 ## Cursors
+
+The [wide showcase](previews/cursors.svg) and [mobile showcase](previews/cursors-mobile.svg) group the cursors by task. The hourglass rests for 2.08 seconds, then turns 180° in 0.52 seconds. Both previews keep it still when the viewer requests reduced motion.
 
 Compare all 28 shapes on the [cursor sheet](cursors/Aurelorn-Cursors.svg). The [cursor builder](../extras/identity/cursors/build.py) reads 84 transparent PNGs in three sizes, [24 px](cursors/24/), [32 px](cursors/32/) and [48 px](cursors/48/). Each filename matches a canonical name in `SHAPES`. In [hotspots.json](cursors/hotspots.json), each `[x, y]` pair gives the click point in pixels from the top-left corner at that size.
 
@@ -28,6 +42,8 @@ With Pillow installed, run `python3 -B extras/identity/test_identity.py -v` to c
 ## Wallpapers
 
 All nine WebP images are 3840 × 2160. The numeric prefix sets the order. **The Dusk Gate** appears first in the wallpaper preview and when you apply Aurelorn without a personal wallpaper or saved selection.
+
+The README loads [480 × 270 wallpaper thumbnails](previews/wallpapers/). Keep each thumbnail’s filename identical to its full-size wallpaper.
 
 | Order | Title |
 | --- | --- |

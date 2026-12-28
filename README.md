@@ -1,89 +1,95 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/aurelorn-horizontal-primary.svg">
-    <img src="assets/brand/aurelorn-horizontal-forest.svg" alt="Aurelorn" width="432">
-  </picture>
+  <img src="assets/brand/aurelorn-preview.png" width="100%" alt="Aurelorn · Forest &amp; Antique Gold">
 </p>
 
-<p align="center"><em>A Cinematic Dark Fantasy Theme | Forest&nbsp;&amp;&nbsp;Antique&nbsp;Gold</em></p>
+<p align="center">
+  <a href="#install"><strong>Install</strong></a>
+  &nbsp;&nbsp; <a href="#desktop-showcase">Screenshots</a>
+  &nbsp;&nbsp; <a href="#color-palette">Palette</a>
+  &nbsp;&nbsp; <a href="#custom-cursors">Cursors</a>
+  &nbsp;&nbsp; <a href="#wallpapers">Wallpapers</a>
+  &nbsp;&nbsp; <a href="#setup-guides">Guides</a>
+</p>
 
-Aurelorn is a dark theme for [Omarchy](https://omarchy.org/). Pine-green panels and warm ivory text frame nine scenes from the same lakeshore at dusk. Antique Gold marks the focused window.
+Aurelorn is a dark fantasy theme for [Omarchy](https://omarchy.org/). Nine 4K wallpapers trace the shore of a forest lake at dusk. The gold on the stone gate marks your active window.
 
-![A green Foot terminal sits below a distant castle. A stone gate rises on the right bank of a misty lake.](preview.png)
+## Desktop showcase
 
-*The Dusk Gate with the standard Omarchy bar and Foot. A demo command displays swatches from [colors.toml](colors.toml).*
+The screenshots use sample data. Select any image to open it at full size.
 
-## Install
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="preview.png"><img src="assets/previews/thumbs/preview.webp" width="100%" alt="Fastfetch and btop above Neovim, with the Dusk Gate visible beside the windows"></a><br>
+      <strong>The workspace</strong><br><sub>Fastfetch · btop · Neovim</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="assets/previews/development.webp"><img src="assets/previews/thumbs/development.webp" width="100%" alt="TypeScript in VS Code beside a Foot terminal and the commit history in Lazygit"></a><br>
+      <strong>Development</strong><br><sub>VS Code · Foot · Lazygit</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <a href="assets/previews/manuscript.webp"><img src="assets/previews/thumbs/manuscript.webp" width="100%" alt="The Silent Isle in Obsidian beside a map of the ferryman’s crossing in Zen"></a><br>
+      <strong>The library</strong><br><sub>Obsidian · Zen Browser</sub>
+    </td>
+    <td align="center" valign="top">
+      <a href="assets/previews/entertainment.webp"><img src="assets/previews/thumbs/entertainment.webp" width="100%" alt="A Spotify queue with illustrated covers beside a Discord channel of lake wallpapers"></a><br>
+      <strong>After hours</strong><br><sub>Spotify · Discord</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <a href="assets/previews/desktop.webp"><img src="assets/previews/thumbs/desktop.webp" width="100%" alt="The Omarchy menu over the lake, with Roman numeral workspaces in the top bar"></a><br>
+      <strong>The desktop</strong><br><sub>Menu · Shibumi V1</sub>
+    </td>
+    <td align="center" valign="top">
+      <a href="assets/previews/apps.webp"><img src="assets/previews/thumbs/apps.webp" width="100%" alt="The Apps launcher with forest green and antique gold icons"></a><br>
+      <strong>The launcher</strong><br><sub>Apps · Papercraft</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <a href="assets/previews/screensaver.webp"><img src="assets/previews/thumbs/screensaver.webp" width="100%" alt="Fireflies around the High Gate drawn in gold ASCII characters"></a><br>
+      <strong>The High Gate</strong><br><sub>Animated screensaver</sub>
+    </td>
+    <td align="center" valign="top">
+      <a href="assets/previews/lock.webp"><img src="assets/previews/thumbs/lock.webp" width="100%" alt="A gold arch above the password field on the blurred lock screen"></a><br>
+      <strong>Lock screen</strong><br><sub>High Gate symbol</sub>
+    </td>
+  </tr>
+</table>
 
-Choose **one** installation method. If you already have the base theme, you can [add the full integrations](#2-full-install) without downloading it again.
+<p align="center"><img src="assets/brand/divider.svg" width="224" alt=""></p>
 
-### 1. Omarchy install
+## Color palette
 
-Use Omarchy’s built-in command for the base theme, including the palette, desktop styling and nine wallpapers. Back up any local edits first. Omarchy replaces the existing Aurelorn directory.
+<picture>
+  <source media="(max-width: 720px)" srcset="assets/previews/palette-mobile.svg">
+  <img src="assets/previews/palette.svg" width="100%" alt="Aurelorn’s Antique Gold accent, Deep Forest background and Warm Ivory text, followed by standard and bright shades of red, yellow, green, cyan, blue and magenta.">
+</picture>
 
-```sh
-omarchy theme install https://github.com/mrboxs/omarchy-aurelorn-theme.git
-```
+Warm Ivory text sits on Deep Forest. When focus moves, the window border changes from Muted Teal to Antique Gold. [colors.toml](colors.toml) lists the 15 swatches above and the colors for selections, borders and comments.
 
-### 2. Full install
+## Custom cursors
 
-For a fresh installation, run this in an unlocked Omarchy session. It installs the base theme plus all compatible integrations, including the lock screen, Fastfetch, cursors, motion, terminal tools and application styles.
+<picture>
+  <source media="(max-width: 760px)" srcset="assets/previews/cursors-mobile.svg">
+  <img src="assets/previews/cursors.svg" width="100%" alt="A gold compass beside 28 Aurelorn cursors for pointing, selection, navigation, drag and drop, moving and resizing.">
+</picture>
 
-```sh
-git clone https://github.com/mrboxs/omarchy-aurelorn-theme.git ~/.config/omarchy/themes/aurelorn && ~/.config/omarchy/themes/aurelorn/install
-```
-
-**Already used the Omarchy command above?** Run only `~/.config/omarchy/themes/aurelorn/install`. If you have a separate source checkout, run `./install` at its root.
-
-The [installer](install) targets Omarchy 4.6.3-1 with Hyprland Lua, the running Omarchy Shell, Python 3.11+, Pillow (`python-pillow`), Git, jq, GSettings and Foot. It uses existing applications and profiles. It does not install third-party apps, client mods or Shibumi. Reopen your terminal and applications after setup. See the [integration guides](#setup-guides) for app-specific prerequisites.
-
-The first wallpaper is **The Dusk Gate**. Its [four-second mist intro](backgrounds/intros/00-the-dusk-gate.mp4) plays when animations and wallpaper intros are enabled. If you have a personal wallpaper or a saved selection, Omarchy may show that instead.
-
-## Update
-
-**Omarchy install.** Run `omarchy theme update` to update all installed Git themes. If Aurelorn is active, run `omarchy theme refresh` to apply the changes.
-
-**Full install.** Pull the latest changes and rerun setup. This also detects newly configured applications. Reapplying an active Aurelorn theme keeps the current wallpaper.
-
-```sh
-git -C ~/.config/omarchy/themes/aurelorn pull --ff-only && ~/.config/omarchy/themes/aurelorn/install
-```
-
-If you installed from a separate source checkout, update that checkout and run `./install` there. The installed copy is separate from your source files.
-
-## Uninstall
-
-**Run only the command that matches your installation.** If you added the full integrations later, use [Full uninstall](#2-full-uninstall). Omarchy’s built-in removal command deletes the cleanup script along with the theme directory.
-
-### 1. Omarchy uninstall
-
-Use this only if you installed the base theme alone. Save any local edits before removing the theme.
-
-```sh
-omarchy theme remove aurelorn
-```
-
-### 2. Full uninstall
-
-Run this in an unlocked Omarchy session. It removes both the integrations and the base theme.
-
-```sh
-~/.config/omarchy/themes/aurelorn/uninstall
-```
-
-The [uninstaller](uninstall) restores the previous theme if Aurelorn is active. If no previous theme was recorded or it is unavailable, it uses the Omarchy default. A different active theme stays selected. It verifies the original lock service, restores personal settings and removes Aurelorn's hooks, generated files and installed checkout. It preserves a modified checkout under `~/.local/state/omarchy/backups/` and reports the location. Reopen applications and terminals to pick up the restored settings.
-
-If setup detects a conflicting file, save your edits before retrying. See [compatibility and recovery](COMPATIBILITY.md) for the tested versions, display setups and performance measurements.
-
-## What’s included
-
-- **Desktop** — A [Forest & Antique Gold palette](colors.toml) for the shell and terminal, with styling for [menus](shell.menu.toml), [notifications](shell.notifications.toml) and the [lock screen](shell.lock.toml).
-- **Apps** — A [VS Code theme](vscode-theme.json) with bold function names, [btop graphs](btop.theme) and a Deep Forest [Chromium base color](chromium.theme).
-- **Artwork** — Nine 4K wallpapers, one intro and High Gate ASCII artwork for [About](about.txt) and the [screensaver](screensaver.txt).
+The [full install](#2-full-install) adds 28 designs at 24, 32 and 48 px for XCursor and Hyprcursor. **Hourglass** turns while you wait. **Progress** keeps the arrow beside a small hourglass when you can still interact with the app. See the [cursor mappings](extras/identity/README.md#cursor-mappings).
 
 ## Wallpapers
 
-Run `omarchy theme bg next` to cycle through the collection. Select any scene to open the full 3840 × 2160 WebP.
+<p align="center">
+  <em>“There was one more tree in the water than there was on the island.”</em><br>
+  <sub>From <a href="assets/previews/manuscript.webp">The Silent Isle</a>, a page in the lake journal</sub>
+</p>
+
+Omarchy starts at **The Dusk Gate** unless you have a personal wallpaper or a saved selection. With animations and wallpaper intros on, mist drifts across the lake for four seconds.
+
+Run `omarchy theme bg next` to cycle through the scenes. Select an image to open the 3840 × 2160 original.
 
 <table>
   <tr>
@@ -103,31 +109,80 @@ Run `omarchy theme bg next` to cycle through the collection. Select any scene to
   </tr>
 </table>
 
+<p align="center"><img src="assets/brand/divider.svg" width="224" alt=""></p>
+
+## Install
+
+Choose one method. If you already have the base theme, [add the integrations](#2-full-install) from your existing checkout.
+
+| What’s included | [Base](#1-omarchy-install) | [Full](#2-full-install) |
+| --- | :---: | :---: |
+| Shell and terminal colors, [menus](shell.menu.toml) and [notifications](shell.notifications.toml) | ✓ | ✓ |
+| Nine 4K wallpapers and the mist intro | ✓ | ✓ |
+| [VS Code](vscode-theme.json), [btop](btop.theme) and [Chromium](chromium.theme) colors | ✓ | ✓ |
+| [Lock screen colors](shell.lock.toml) and [ASCII artwork](screensaver.txt) | ✓ | ✓ |
+| High Gate lock symbol and animated screensaver | No | ✓ |
+| 28 cursors, icon tinting and Roman numeral workspaces | No | ✓ |
+| Window and workspace animations | No | ✓ |
+| Fastfetch, terminal tools and app integrations | No | ✓ |
+
+### 1. Omarchy install
+
+For the base theme, use Omarchy’s built-in command. Back up local edits first. Omarchy replaces the existing Aurelorn directory.
+
+```sh
+omarchy theme install https://github.com/mrboxs/omarchy-aurelorn-theme.git
+```
+
+### 2. Full install
+
+Run the [installer](install) in an unlocked Omarchy session. It targets Omarchy 4.6.3-1 with Hyprland Lua and a running Omarchy Shell. You’ll need Python 3.11+, Pillow (`python-pillow`), Git, jq, GSettings and Foot.
+
+**For a fresh install**, clone the theme and run setup.
+
+```sh
+git clone https://github.com/mrboxs/omarchy-aurelorn-theme.git ~/.config/omarchy/themes/aurelorn &&
+  ~/.config/omarchy/themes/aurelorn/install
+```
+
+**If you already installed the base theme**, run only the setup script.
+
+```sh
+~/.config/omarchy/themes/aurelorn/install
+```
+
+If you keep a separate source checkout, run `./install` from its root. Reopen your terminal and applications after setup.
+
 ## Integrations
 
-The complete install runs these integrations automatically. The guides below cover configuration, troubleshooting and individual components.
+The full installer configures compatible apps and profiles it finds on your system. Install third-party apps, client mods and Shibumi separately if you want to use them.
 
-### Terminal and editor
-
-![Foot displays a gold ASCII gate and three chapters of system information beside TypeScript code in VS Code.](assets/previews/development.webp)
-
-The [Fastfetch profile](extras/README.md#fastfetch) shows the High Gate alongside system details at 110 columns or wider. The screenshot uses sample data. VS Code uses the bundled theme.
-
-### Obsidian
-
-![The Ferryman in Obsidian Reading view, with a gold heading, a green selection and a diamond divider.](assets/previews/manuscript.webp)
-
-The [Obsidian snippet](extras/applications/README.md) gives headings a gold serif face and keeps the selected note green. The sample vault shows links, quotations and a divider in Reading view.
+- **Menu and Apps.** Press <kbd>Super</kbd> + <kbd>Space</kbd> for the menu or <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd> for Apps. Select [Papercraft](extras/identity/README.md#app-icon-tint) for icon tinting. Roman numerals need Shibumi V1’s numeric workspace widget.
+- **Terminal.** Run [`fastfetch`](extras/README.md#fastfetch) in a terminal at least 110 columns wide to see the High Gate beside your system details.
+- **Music and chat.** Spotify needs Spicetify with the Omarchy theme. Discord styling needs Vesktop with QuickCSS and `vencord.theme.css` enabled. Check the [application requirements](extras/applications/README.md#application-requirements-and-limitations) for these clients, Zen and Obsidian.
 
 ### Setup guides
 
 | Guide | What it adds |
 | --- | --- |
-| [Shell integrations](extras/README.md) | Fastfetch, a lock screen symbol, Shibumi V1 accents and notification icons |
-| [Desktop identity](extras/identity/README.md) | 28 cursor designs, an animated screensaver, automatic icon tinting in Apps and the dock with Papercraft, and Roman numeral workspaces |
-| [Terminal and developer experience](extras/terminal/README.md) | Moonwatch for Starship, Neovim, Lazygit, tmux, FZF and Herdr |
-| [Cinematic motion](extras/motion/README.md) | Window and workspace animations, translucent terminals and screensaver fireflies |
-| [Application ecosystem](extras/applications/README.md) | Spotify, Vesktop, Zen, Chromium, Obsidian, GTK and Qt styling |
+| [Shell](extras/README.md) | Fastfetch, the lock screen symbol, Shibumi V1 accents and notification icons |
+| [Desktop identity](extras/identity/README.md) | Cursors, screensaver, launcher, dock and workspace labels |
+| [Terminal and editor](extras/terminal/README.md) | Moonwatch for Starship, Neovim, Lazygit, tmux, FZF and Herdr |
+| [Motion](extras/motion/README.md) | Window transitions, terminal opacity, fireflies and reduced motion |
+| [Applications](extras/applications/README.md) | Spotify, Vesktop, Zen, Chromium, Obsidian, GTK and Qt |
+
+## Update
+
+**Base theme.** Run `omarchy theme update` to update all installed Git themes. If Aurelorn is active, run `omarchy theme refresh` to apply the changes.
+
+**Full install.** Pull the latest changes and rerun setup. This picks up new app profiles and keeps the current wallpaper if Aurelorn is active.
+
+```sh
+git -C ~/.config/omarchy/themes/aurelorn pull --ff-only &&
+  ~/.config/omarchy/themes/aurelorn/install
+```
+
+If you installed from a separate source checkout, update that checkout and run `./install` there.
 
 ## Switch back
 
@@ -135,8 +190,40 @@ Run `omarchy theme list` to find your previous theme. For example, `omarchy them
 
 Switching keeps the integrations installed for your next visit. To remove everything, use [Uninstall](#uninstall).
 
+## Uninstall
+
+**If you ever ran the full installer, use [Full uninstall](#2-full-uninstall).** Omarchy’s built-in removal command deletes the cleanup script along with the theme directory.
+
+### 1. Omarchy uninstall
+
+Use this command only for a base install. Save any local edits first.
+
+```sh
+omarchy theme remove aurelorn
+```
+
+### 2. Full uninstall
+
+Run this in an unlocked Omarchy session to remove the integrations and the base theme.
+
+```sh
+~/.config/omarchy/themes/aurelorn/uninstall
+```
+
+If Aurelorn is active, the [uninstaller](uninstall) restores the previous theme or falls back to the Omarchy default. If another theme is active, it stays selected.
+
+The uninstaller verifies the original lock service, restores your settings and removes Aurelorn’s hooks, generated files and installed checkout. It saves a modified checkout under `~/.local/state/omarchy/backups/` and reports the location. Reopen your terminal and applications to load the restored settings.
+
+## Compatibility
+
+The [compatibility report](COMPATIBILITY.md) covers Omarchy 4.6.3-1, Hyprland 0.57.2, display scaling, terminal contrast and performance. If setup reports a conflict, save your edits and follow the [recovery steps](COMPATIBILITY.md#switching-and-recovery) before retrying.
+
 ## Credits and license
 
-Aurelorn is a theme by [mrboxs](https://github.com/mrboxs) for [Omarchy](https://omarchy.org/). See the [asset guide](assets/README.md) for the High Gate logo, cursor artwork and instructions for rendering the intro.
+Aurelorn is a theme by [mrboxs](https://github.com/mrboxs) for [Omarchy](https://omarchy.org/). The [asset guide](assets/README.md) covers the High Gate logo, cursor artwork and how to render the mist intro.
 
 This repository does not specify a license for the code or artwork.
+
+<p align="center">
+  <a href="#desktop-showcase">Desktop</a> &nbsp; · &nbsp; <a href="#install">Install</a> &nbsp; · &nbsp; <a href="#setup-guides">Guides</a>
+</p>
