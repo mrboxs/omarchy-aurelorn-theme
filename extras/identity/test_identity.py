@@ -3,7 +3,9 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 from struct import unpack_from
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -12,7 +14,74 @@ from zipfile import ZipFile
 from PIL import Image
 
 import activate
+from apps import build as apps
 from cursors import build as cursors
+
+
+class AppIcons(unittest.TestCase):
+    def test_only_known_images_are_tinted(self):
+        source = "  Image {\n    id: icon\n    mipmap: true\n  }\n"
+        extra = "  Image {\n    id: banner\n  }\n"
+        result = apps.tint_icons(source + extra, "root.dock", ("id: icon",))
+        self.assertIn("AurelornIcon {", result)
+        self.assertIn("mipmap: true", result)
+        self.assertTrue(result.endswith(extra))
+        for unknown in (extra, source * 2):
+            with self.assertRaises(SystemExit):
+                apps.tint_icons(unknown, "root.dock", ("id: icon",))
+
+    @unittest.skipUnless(shutil.which("quickshell") and activate.SHELL_DEFAULTS.is_file(),
+                         "Needs Omarchy and Quickshell")
+    def test_papercraft_selection_and_user_icons(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="aurelorn icons ")))
+        current = root / ".local/state/omarchy/current"
+        links = root / "icons/hicolor/scalable/apps"
+        links.mkdir(parents=True)
+        (current / "icons").mkdir(parents=True)
+        (links / "theme.svg").symlink_to(current / "icons/theme.svg")
+        (links / "custom.svg").touch()
+        shell = activate.SHELL_DEFAULTS.parents[2] / "shell"
+        (root / "Commons").symlink_to(shell / "Commons")
+        shutil.copyfile(apps.HERE / "Papercraft.qml", root / "Papercraft.qml")
+        (root / "AppLibrary.qml").write_text("""import QtQuick
+import Quickshell
+QtObject {
+  property string home: Quickshell.env("HOME")
+  property string userIconsPath: home + "/icons/"
+  property int themeRevision: 0
+}
+""")
+        (root / "shell.qml").write_text("""import QtQuick
+import Quickshell
+import qs.Commons
+ShellRoot {
+  AppLibrary { id: lib }
+  Papercraft { id: policy; library: lib }
+  Timer {
+    interval: 30
+    running: true
+    repeat: true
+    onTriggered: {
+      if (!policy.managed && !Quickshell.env("BYPASS")) return
+      const url = Util.fileUrl(lib.userIconsPath + "hicolor/scalable/apps/")
+      console.log("Tint:", policy.shouldTint(url + "theme.svg?theme=2"),
+                  policy.shouldTint(url + "custom.svg?theme=2"),
+                  policy.shouldTint("file:///usr/share/pixmaps/new.png"))
+      Qt.quit()
+    }
+  }
+}
+""")
+        for name in ("", "original", "arcade", "papercraft"):
+            if name:
+                (current / "icons.name").write_text(name + "\n")
+            bypass = name in ("original", "arcade")
+            env = dict(HOME=str(root), XDG_RUNTIME_DIR=str(root), PATH=os.environ["PATH"],
+                       QT_QPA_PLATFORM="offscreen", BYPASS="1" if bypass else "")
+            result = subprocess.run(["quickshell", "-p", root, "--no-color"], env=env,
+                                    capture_output=True, text=True, timeout=8)
+            expected = "false false false" if bypass else "false true true"
+            self.assertIn("Tint: " + expected, result.stdout + result.stderr, name)
 
 
 class Hooks(unittest.TestCase):

@@ -119,6 +119,10 @@ class Setup(unittest.TestCase):
         self.assertEqual(len(list((self.omarchy / "hooks/theme-set.d").glob("*aurelorn*"))), 5)
         self.assertTrue((self.home / "lock-enabled").exists())
         self.assertTrue((self.home / ".local/share/icons/Aurelorn/cursors/zoom-in").exists())
+        dock = self.omarchy / "plugins/aurelorn.dock"
+        self.assertTrue((dock / "IconTint.qml").is_file())
+        for view in ("AppGrid.qml", "DockWindow.qml"):
+            self.assertEqual((dock / view).read_text().count("AurelornIcon {"), 2)
         self.assertEqual(self.profile.resolve(), self.omarchy / "aurelorn/fastfetch/config.jsonc")
         self.assertIn("aurelorn-applications", (self.home / ".config/gtk-3.0/gtk.css").read_text())
         self.assertIn("aurelorn-motion", self.look.read_text())
