@@ -31,6 +31,8 @@ if not toggle("window-opaque") and not toggle("window-glassy") then
   local solid = "1 override 1 override 1 override"
   -- Foot supplies its own background alpha, even for Omarchy's TUI app IDs.
   hl.window_rule({ match = { tag = "terminal" }, opacity = solid })
+  -- Keep the padding around Omarchy's dedicated btop window solid.
+  hl.window_rule({ match = { tag = "terminal", class = "org\\.omarchy\\.btop" }, force_rgbx = true })
   hl.window_rule({ match = { class = "org\\.gnome\\.Nautilus" }, opacity = solid })
   hl.window_rule({
     match = { class = "(1[pP]assword|com\\.onepassword\\.OnePassword|[Kk]ee[Pp]ass[Xx][Cc]|org\\.keepassxc\\.KeePassXC|[Bb]itwarden|polkit-.*|pinentry.*)" },
@@ -40,7 +42,10 @@ if not toggle("window-opaque") and not toggle("window-glassy") then
     match = { class = "(folio|omawrite)" },
     opacity = "0.85 override 0.90 override 1 override",
   })
-  hl.window_rule({ match = { fullscreen = true }, opacity = solid, force_rgbx = true })
+  -- Maximized windows also match fullscreen. Keep popup alpha intact so
+  -- menus and address suggestions don't get black rectangles around them.
+  hl.window_rule({ match = { fullscreen = true }, opacity = solid })
+  hl.window_rule({ match = { tag = "terminal", fullscreen = true }, force_rgbx = true })
 end
 
 -- Never opt back into motion when the compositor or desktop has disabled it.
